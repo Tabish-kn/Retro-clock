@@ -1,5 +1,5 @@
 /**
- * Accurate Retro Analog & Digital Clock Engine
+ * Accurate Retro Analog & Digital Clock Engine with Advanced Hand & Dial Designer
  */
 import { state } from './state.js';
 import { audioSystem } from './audio.js';
@@ -7,6 +7,7 @@ import { audioSystem } from './audio.js';
 export class RetroClockEngine {
   constructor() {
     // DOM Elements
+    this.clockEl = document.getElementById('main-retro-clock');
     this.analogHour = document.getElementById('clock-hour');
     this.analogMinute = document.getElementById('clock-minutes');
     this.analogSecond = document.getElementById('clock-seconds');
@@ -40,6 +41,7 @@ export class RetroClockEngine {
 
   init() {
     this.renderDialMarkers();
+    this.applyHandStyles();
     this.bindEvents();
     this.start();
   }
@@ -48,11 +50,25 @@ export class RetroClockEngine {
     state.on('clockStyle', () => this.renderDialMarkers());
     state.on('markerType', () => this.renderDialMarkers());
     state.on('showNumerals', () => this.renderDialMarkers());
+    state.on('markerThickness', () => this.renderDialMarkers());
+    state.on('handStyle', () => this.applyHandStyles());
+    state.on('handThickness', () => this.applyHandStyles());
     state.on('timezone', () => this.updateClockTime());
     state.on('is12Hour', () => this.updateClockTime());
     state.on('showSeconds', () => this.updateClockTime());
     state.on('dateFormat', () => this.updateClockTime());
     state.on('weekdayFormat', () => this.updateClockTime());
+
+    // Page Visibility API Optimization
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (!this.isRunning) this.start();
+        this.updateClockTime();
+      } else {
+        // Pause visual animation loop when tab is backgrounded
+        this.stop();
+      }
+    });
   }
 
   start() {
@@ -73,9 +89,21 @@ export class RetroClockEngine {
     }
   }
 
-  /**
-   * Get current time adjusted for selected timezone
-   */
+  applyHandStyles() {
+    const handStyle = state.get('handStyle') || 'classic';
+    const handThickness = state.get('handThickness') || 'medium';
+
+    [this.analogHour, this.analogMinute, this.analogSecond].forEach(hand => {
+      if (!hand) return;
+      // Remove style classes
+      ['hand-style-classic', 'hand-style-modern', 'hand-style-bauhaus', 'hand-style-broad', 'hand-style-pointer',
+       'hand-thick-thin', 'hand-thick-medium', 'hand-thick-thick'].forEach(cls => hand.classList.remove(cls));
+
+      hand.classList.add(`hand-style-${handStyle}`);
+      hand.classList.add(`hand-thick-${handThickness}`);
+    });
+  }
+
   getTimeInTimezone() {
     const tz = state.get('timezone') || 'local';
     const now = new Date();
@@ -96,7 +124,6 @@ export class RetroClockEngine {
     }
 
     try {
-      // Format with timezone
       const formatter = new Intl.DateTimeFormat('en-US', {
         timeZone: tz,
         hour12: false,
@@ -105,8 +132,7 @@ export class RetroClockEngine {
         day: 'numeric',
         hour: 'numeric',
         minute: 'numeric',
-        second: 'numeric',
-        weekday: 'short'
+        second: 'numeric'
       });
       const parts = formatter.formatToParts(now);
       const map = {};
@@ -129,7 +155,6 @@ export class RetroClockEngine {
         tzName: tz === 'UTC' ? 'UTC' : tz.split('/').pop().replace(/_/g, ' ')
       };
     } catch (e) {
-      // Fallback
       return {
         date: now,
         hours: now.getHours(),
@@ -185,7 +210,7 @@ export class RetroClockEngine {
         audioSystem.playTick(true);
       }
 
-      // Check for hourly chime (on 0th minute & 0th second)
+      // Check for hourly chime
       if (t.minutes === 0 && t.seconds === 0 && t.hours !== this.lastChimedHour) {
         this.lastChimedHour = t.hours;
         audioSystem.playHourlyChime();
@@ -252,7 +277,6 @@ export class RetroClockEngine {
 
   formatDateString(t, format) {
     const mShort = this.months[t.month];
-    const mFull = this.monthsFull[t.month];
     const mNum = String(t.month + 1).padStart(2, '0');
     const dNum = String(t.dateNum).padStart(2, '0');
     const yNum = t.year;
@@ -272,9 +296,6 @@ export class RetroClockEngine {
     }
   }
 
-  /**
-   * Generates markers and numerals around the dial based on selected style
-   */
   renderDialMarkers() {
     if (!this.clockDialMarkers) return;
     this.clockDialMarkers.innerHTML = '';
@@ -282,6 +303,7 @@ export class RetroClockEngine {
     const style = state.get('clockStyle') || 'retro';
     const markerType = state.get('markerType') || 'all';
     const showNumerals = state.get('showNumerals');
+    const thickness = state.get('markerThickness') || 'medium';
 
     if (style === 'none' || markerType === 'none') {
       return;
@@ -290,7 +312,6 @@ export class RetroClockEngine {
     const romanNumerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
     const arabicNumerals = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
 
-    // Add 60 tick marks or 12 hour ticks
     for (let i = 0; i < 60; i++) {
       const isHour = i % 5 === 0;
       const hourIndex = i / 5;
@@ -301,13 +322,12 @@ export class RetroClockEngine {
 
       const angle = i * 6;
       const tick = document.createElement('div');
-      tick.className = `clock__tick ${isHour ? 'clock__tick--hour' : 'clock__tick--minute'}`;
+      tick.className = `clock__tick ${isHour ? 'clock__tick--hour' : 'clock__tick--minute'} tick-thick-${thickness}`;
       if (isQuarter) tick.classList.add('clock__tick--quarter');
       tick.style.transform = `rotate(${angle}deg)`;
       this.clockDialMarkers.appendChild(tick);
     }
 
-    // Add Numerals if enabled
     if (showNumerals && (style === 'classic' || style === 'roman' || style === 'arabic' || style === 'retro')) {
       const isRoman = style === 'roman';
       const numList = isRoman ? romanNumerals : arabicNumerals;
@@ -320,9 +340,8 @@ export class RetroClockEngine {
         numEl.className = 'clock__numeral';
         numEl.textContent = numList[h];
 
-        // Positioning around circle (radius ~ 40%)
         const angleRad = (h * 30 - 90) * (Math.PI / 180);
-        const radius = 37; // percentage from center
+        const radius = 37;
         const x = 50 + radius * Math.cos(angleRad);
         const y = 50 + radius * Math.sin(angleRad);
 

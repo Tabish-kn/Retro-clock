@@ -1,5 +1,5 @@
 /**
- * UI Controller: Navigation, Modals, Drawer, Settings Search, Toasts & Keyboard Shortcuts
+ * UI Controller: Navigation, Modals, Drawer, Command Palette, Toasts, PWA Install & Shortcuts
  */
 import { state } from './state.js';
 import { POPULAR_TIMEZONES } from './world-clock.js';
@@ -8,10 +8,13 @@ export class UIManager {
   constructor(appContext) {
     this.app = appContext;
     
-    // Navigation
+    // Navigation & Layout
     this.navButtons = document.querySelectorAll('.nav-tab-btn');
     this.views = document.querySelectorAll('.view-section');
     this.widgetButtons = document.querySelectorAll('.widget-mode-btn');
+    this.layoutSelect = document.getElementById('set-layout-preset');
+    this.quickControls = document.getElementById('quick-controls-bar');
+    this.networkStatusBadge = document.getElementById('network-status-badge');
 
     // Drawer / Modals
     this.settingsDrawer = document.getElementById('settings-drawer');
@@ -20,6 +23,22 @@ export class UIManager {
     this.settingsSearchInput = document.getElementById('settings-search-input');
     this.settingsTabs = document.querySelectorAll('.settings-tab-btn');
     this.settingsPanels = document.querySelectorAll('.settings-panel');
+
+    // Command Palette
+    this.cmdPaletteModal = document.getElementById('command-palette-modal');
+    this.cmdPaletteBtn = document.getElementById('cmd-palette-open-btn');
+    this.cmdPaletteCloseBtn = document.getElementById('cmd-palette-close-btn');
+    this.cmdPaletteInput = document.getElementById('cmd-palette-input');
+    this.cmdPaletteList = document.getElementById('cmd-palette-list');
+
+    // Nightstand Mode
+    this.nightstandOverlay = document.getElementById('nightstand-overlay');
+    this.nightstandToggleBtn = document.getElementById('nightstand-toggle-btn');
+    this.nightstandExitBtn = document.getElementById('nightstand-exit-btn');
+
+    // PWA Install
+    this.pwaInstallBtn = document.getElementById('pwa-install-btn');
+    this.deferredPrompt = null;
 
     // Modals
     this.addCityModal = document.getElementById('add-city-modal');
@@ -46,22 +65,51 @@ export class UIManager {
     this.resetSettingsBtn = document.getElementById('reset-settings-btn');
     this.exportSettingsBtn = document.getElementById('export-settings-btn');
     this.importFileInput = document.getElementById('import-settings-file');
+    this.clearPomoHistoryBtn = document.getElementById('clear-pomo-history-btn');
 
     this.toastContainer = document.getElementById('toast-container');
+
+    this.commands = [
+      { name: 'Switch to Main Clock', shortcut: 'C', action: () => this.switchView('clock') },
+      { name: 'Switch to World Clock', shortcut: 'W', action: () => this.switchView('world') },
+      { name: 'Switch to Alarms', shortcut: 'A', action: () => this.switchView('alarm') },
+      { name: 'Switch to Stopwatch', shortcut: 'S', action: () => this.switchView('stopwatch') },
+      { name: 'Switch to Countdown Timer', shortcut: 'T', action: () => this.switchView('timer') },
+      { name: 'Switch to Pomodoro Focus', shortcut: 'P', action: () => this.switchView('pomodoro') },
+      { name: 'Toggle Fullscreen', shortcut: 'F', action: () => this.toggleFullscreen() },
+      { name: 'Toggle Nightstand Mode', shortcut: 'N', action: () => this.toggleNightstand() },
+      { name: 'Toggle Midnight / Light Theme', shortcut: 'D', action: () => this.toggleDarkTheme() },
+      { name: 'Toggle Seconds Display', shortcut: '', action: () => { state.set('showSeconds', !state.get('showSeconds')); } },
+      { name: 'Theme: Classic Cream', shortcut: '', action: () => state.set('theme', 'classic-cream') },
+      { name: 'Theme: Midnight', shortcut: '', action: () => state.set('theme', 'midnight') },
+      { name: 'Theme: Orange Retro (Braun 1970s)', shortcut: '', action: () => state.set('theme', 'orange-retro') },
+      { name: 'Theme: Green Terminal (CRT)', shortcut: '', action: () => state.set('theme', 'green-terminal') },
+      { name: 'Theme: Cyber Retro', shortcut: '', action: () => state.set('theme', 'cyber-retro') },
+      { name: 'Toggle CRT Scanline Effect', shortcut: '', action: () => state.set('effects.crt', !state.get('effects.crt')) },
+      { name: 'Keep Screen Awake (Wake Lock)', shortcut: '', action: () => state.set('keepAwake', !state.get('keepAwake')) },
+      { name: 'Open Settings Drawer', shortcut: '', action: () => this.openDrawer() },
+      { name: 'Export Settings as JSON', shortcut: '', action: () => this.exportSettingsBtn?.click() },
+      { name: 'Copy Share Link', shortcut: '', action: () => this.shareBtn?.click() }
+    ];
 
     this.init();
   }
 
   init() {
     this.setupToasts();
+    this.setupNetworkStatus();
+    this.setupPwaInstall();
     this.bindNavigation();
     this.bindSettingsDrawer();
     this.bindSettingsInputs();
     this.bindModals();
+    this.bindCommandPalette();
+    this.bindNightstand();
     this.bindCitySearch();
     this.bindAlarmForm();
     this.bindShortcuts();
     this.bindActionButtons();
+    this.syncLayoutPreset();
     this.switchView(state.activeView || 'clock');
   }
 
@@ -73,7 +121,6 @@ export class UIManager {
       toast.textContent = msg;
       this.toastContainer.appendChild(toast);
 
-      // Trigger enter animation
       requestAnimationFrame(() => toast.classList.add('toast--visible'));
 
       setTimeout(() => {
@@ -81,6 +128,48 @@ export class UIManager {
         setTimeout(() => toast.remove(), 300);
       }, duration);
     };
+  }
+
+  setupNetworkStatus() {
+    const update = () => {
+      const isOnline = navigator.onLine;
+      if (this.networkStatusBadge) {
+        this.networkStatusBadge.textContent = isOnline ? 'Online' : 'Offline (Cached)';
+        this.networkStatusBadge.className = `network-status-badge ${isOnline ? 'network-online' : 'network-offline'}`;
+      }
+    };
+
+    window.addEventListener('online', () => {
+      update();
+      window.showToast('📶 Back Online');
+    });
+    window.addEventListener('offline', () => {
+      update();
+      window.showToast('📴 Offline Mode — Full features cached');
+    });
+    update();
+  }
+
+  setupPwaInstall() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredPrompt = e;
+      if (this.pwaInstallBtn) {
+        this.pwaInstallBtn.style.display = 'inline-flex';
+        this.pwaInstallBtn.addEventListener('click', () => {
+          this.deferredPrompt.prompt();
+          this.deferredPrompt.userChoice.then(() => {
+            this.deferredPrompt = null;
+            this.pwaInstallBtn.style.display = 'none';
+          });
+        });
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      if (this.pwaInstallBtn) this.pwaInstallBtn.style.display = 'none';
+      window.showToast('✅ Retro Clock App Installed!');
+    });
   }
 
   bindNavigation() {
@@ -128,6 +217,83 @@ export class UIManager {
     window.showToast(`Display Mode: ${mode}`);
   }
 
+  syncLayoutPreset() {
+    const preset = state.get('layoutPreset') || 'desk';
+    const root = document.body;
+    ['layout-desk', 'layout-wall', 'layout-travel', 'layout-nightstand', 'layout-minimal', 'layout-presentation']
+      .forEach(c => root.classList.remove(c));
+    root.classList.add(`layout-${preset}`);
+  }
+
+  bindCommandPalette() {
+    const openCmd = () => {
+      if (this.cmdPaletteModal) {
+        this.cmdPaletteModal.classList.add('modal--open');
+        this.cmdPaletteInput?.focus();
+        this.renderCommands();
+      }
+    };
+
+    if (this.cmdPaletteBtn) this.cmdPaletteBtn.addEventListener('click', openCmd);
+    if (this.cmdPaletteCloseBtn) this.cmdPaletteCloseBtn.addEventListener('click', () => {
+      this.cmdPaletteModal?.classList.remove('modal--open');
+    });
+
+    if (this.cmdPaletteInput) {
+      this.cmdPaletteInput.addEventListener('input', (e) => {
+        this.renderCommands(e.target.value);
+      });
+    }
+  }
+
+  renderCommands(filter = '') {
+    if (!this.cmdPaletteList) return;
+    this.cmdPaletteList.innerHTML = '';
+    const q = filter.toLowerCase().trim();
+
+    const matches = this.commands.filter(c => !q || c.name.toLowerCase().includes(q));
+
+    if (matches.length === 0) {
+      this.cmdPaletteList.innerHTML = '<div class="no-results" style="padding: 1rem; text-align: center;">No matching commands</div>';
+      return;
+    }
+
+    matches.forEach(cmd => {
+      const item = document.createElement('div');
+      item.className = 'command-item';
+      item.innerHTML = `
+        <span class="command-name">${cmd.name}</span>
+        ${cmd.shortcut ? `<kbd>${cmd.shortcut}</kbd>` : ''}
+      `;
+      item.addEventListener('click', () => {
+        this.cmdPaletteModal?.classList.remove('modal--open');
+        cmd.action();
+      });
+      this.cmdPaletteList.appendChild(item);
+    });
+  }
+
+  bindNightstand() {
+    const toggle = () => this.toggleNightstand();
+    if (this.nightstandToggleBtn) this.nightstandToggleBtn.addEventListener('click', toggle);
+    if (this.nightstandExitBtn) this.nightstandExitBtn.addEventListener('click', toggle);
+  }
+
+  toggleNightstand() {
+    const isActive = document.body.classList.toggle('nightstand-mode');
+    state.set('nightstand.enabled', isActive, false);
+    if (isActive) {
+      window.showToast('🌙 Nightstand Mode Active (Click screen or press Esc to exit)');
+    }
+  }
+
+  toggleDarkTheme() {
+    const cur = state.get('theme');
+    const next = cur === 'midnight' ? 'classic-cream' : 'midnight';
+    state.set('theme', next);
+    window.showToast(`Theme: ${next}`);
+  }
+
   bindSettingsDrawer() {
     if (this.settingsBtn) {
       this.settingsBtn.addEventListener('click', () => this.openDrawer());
@@ -136,7 +302,6 @@ export class UIManager {
       this.settingsCloseBtn.addEventListener('click', () => this.closeDrawer());
     }
 
-    // Tab switching inside drawer
     this.settingsTabs.forEach(tab => {
       tab.addEventListener('click', () => {
         const target = tab.dataset.panel;
@@ -149,7 +314,6 @@ export class UIManager {
       });
     });
 
-    // Settings search
     if (this.settingsSearchInput) {
       this.settingsSearchInput.addEventListener('input', (e) => {
         const query = e.target.value.toLowerCase().trim();
@@ -160,7 +324,6 @@ export class UIManager {
           return;
         }
 
-        // Switch to all panels visible or filter inside each
         settingRows.forEach(row => {
           const text = row.textContent.toLowerCase();
           const match = text.includes(query);
@@ -199,6 +362,7 @@ export class UIManager {
       el.addEventListener('change', () => {
         const val = isCheckbox ? el.checked : el.value;
         state.set(statePath, val);
+        if (statePath === 'layoutPreset') this.syncLayoutPreset();
       });
     };
 
@@ -209,13 +373,17 @@ export class UIManager {
     bindVal('set-date-format', 'dateFormat');
     bindVal('set-weekday-format', 'weekdayFormat');
     bindVal('set-timezone', 'timezone');
+    bindVal('set-layout-preset', 'layoutPreset');
 
-    // Clock Face
+    // Clock Face & Hands
     bindVal('set-clock-style', 'clockStyle');
     bindVal('set-marker-type', 'markerType');
+    bindVal('set-marker-thickness', 'markerThickness');
     bindVal('set-show-numerals', 'showNumerals', true);
     bindVal('set-smooth-seconds', 'smoothSeconds', true);
     bindVal('set-clock-size', 'clockSize');
+    bindVal('set-hand-style', 'handStyle');
+    bindVal('set-hand-thickness', 'handThickness');
 
     // Appearance & Themes
     bindVal('set-theme', 'theme');
@@ -253,6 +421,7 @@ export class UIManager {
     // Behavior
     bindVal('set-screensaver-timeout', 'screensaverTimeout');
     bindVal('set-keep-awake', 'keepAwake', true);
+    bindVal('set-timer-chaining', 'timerChaining', true);
 
     // Accessibility
     bindVal('a11y-toggle-contrast', 'accessibility.highContrast', true);
@@ -261,7 +430,6 @@ export class UIManager {
   }
 
   bindModals() {
-    // Open / Close helper
     const setupModal = (openBtn, closeBtn, modal) => {
       if (openBtn) openBtn.addEventListener('click', () => {
         modal.classList.add('modal--open');
@@ -271,7 +439,6 @@ export class UIManager {
         modal.classList.remove('modal--open');
         modal.setAttribute('aria-hidden', 'true');
       });
-      // Click outside backdrop
       if (modal) {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) {
@@ -339,7 +506,6 @@ export class UIManager {
       const label = document.getElementById('alarm-form-label')?.value || 'Alarm';
       const sound = document.getElementById('alarm-form-sound')?.value || 'retro-beep';
       
-      // Selected days
       const dayCheckboxes = this.alarmForm.querySelectorAll('input[name="alarm-days"]:checked');
       const days = Array.from(dayCheckboxes).map(cb => parseInt(cb.value, 10));
 
@@ -350,7 +516,6 @@ export class UIManager {
         window.showToast(`Alarm set for ${time}`);
       }
 
-      // Request notification permission on explicit user interaction
       if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().catch(() => {});
       }
@@ -361,12 +526,10 @@ export class UIManager {
   }
 
   bindActionButtons() {
-    // Fullscreen
     if (this.fullscreenBtn) {
       this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
     }
 
-    // Share config
     if (this.shareBtn) {
       this.shareBtn.addEventListener('click', () => {
         const url = state.generateShareUrl();
@@ -378,7 +541,6 @@ export class UIManager {
       });
     }
 
-    // Reset settings
     if (this.resetSettingsBtn) {
       this.resetSettingsBtn.addEventListener('click', () => {
         if (confirm('Reset all settings to original retro defaults?')) {
@@ -389,7 +551,6 @@ export class UIManager {
       });
     }
 
-    // Export settings
     if (this.exportSettingsBtn) {
       this.exportSettingsBtn.addEventListener('click', () => {
         const json = state.exportJson();
@@ -404,7 +565,6 @@ export class UIManager {
       });
     }
 
-    // Import settings
     if (this.importFileInput) {
       this.importFileInput.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
@@ -421,6 +581,15 @@ export class UIManager {
           }
         };
         reader.readAsText(file);
+      });
+    }
+
+    if (this.clearPomoHistoryBtn) {
+      this.clearPomoHistoryBtn.addEventListener('click', () => {
+        if (confirm('Clear local productivity history?')) {
+          state.clearPomodoroHistory();
+          window.showToast('Productivity history cleared');
+        }
       });
     }
   }
@@ -442,15 +611,29 @@ export class UIManager {
 
   bindShortcuts() {
     window.addEventListener('keydown', (e) => {
-      // Don't trigger shortcuts when typing in inputs/textareas
+      // Command Palette Trigger: Ctrl+K or Cmd+K
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (this.cmdPaletteModal?.classList.contains('modal--open')) {
+          this.cmdPaletteModal.classList.remove('modal--open');
+        } else {
+          this.cmdPaletteModal?.classList.add('modal--open');
+          this.cmdPaletteInput?.focus();
+          this.renderCommands();
+        }
+        return;
+      }
+
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
 
       const key = e.key.toUpperCase();
 
       if (e.key === 'Escape') {
-        // Close open modals / drawer
         document.querySelectorAll('.modal--open').forEach(m => m.classList.remove('modal--open'));
         this.closeDrawer();
+        if (document.body.classList.contains('nightstand-mode')) {
+          this.toggleNightstand();
+        }
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
@@ -460,6 +643,9 @@ export class UIManager {
       if (key === 'F') {
         e.preventDefault();
         this.toggleFullscreen();
+      } else if (key === 'N') {
+        e.preventDefault();
+        this.toggleNightstand();
       } else if (key === 'C') {
         e.preventDefault();
         this.switchView('clock');
@@ -480,10 +666,7 @@ export class UIManager {
         this.switchView('pomodoro');
       } else if (key === 'D') {
         e.preventDefault();
-        const cur = state.get('theme');
-        const next = cur === 'midnight' ? 'classic-cream' : 'midnight';
-        state.set('theme', next);
-        window.showToast(`Theme: ${next}`);
+        this.toggleDarkTheme();
       } else if (e.code === 'Space') {
         e.preventDefault();
         if (state.activeView === 'stopwatch' && this.app.stopwatch) {

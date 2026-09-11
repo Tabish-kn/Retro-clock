@@ -1,5 +1,5 @@
 /**
- * Pomodoro Focus Timer Manager
+ * Pomodoro Focus Timer Manager with Local Productivity History & Timer Chaining
  */
 import { state } from './state.js';
 import { audioSystem } from './audio.js';
@@ -16,6 +16,11 @@ export class PomodoroManager {
     this.skipBtn = document.getElementById('pomodoro-skip-btn');
     this.resetBtn = document.getElementById('pomodoro-reset-btn');
     this.presetButtons = document.querySelectorAll('.pomodoro-preset-btn');
+    
+    // Stats elements
+    this.statTotalSessions = document.getElementById('pomo-stat-total-sessions');
+    this.statTotalMinutes = document.getElementById('pomo-stat-total-minutes');
+    this.statTodaySessions = document.getElementById('pomo-stat-today-sessions');
 
     this.phases = {
       FOCUS: 'Focus',
@@ -40,6 +45,7 @@ export class PomodoroManager {
     this.syncConfig();
     this.bindEvents();
     this.updateDisplay(this.remainingMs);
+    this.renderStats();
   }
 
   syncConfig() {
@@ -87,6 +93,23 @@ export class PomodoroManager {
       if (!this.isRunning) {
         this.syncConfig();
         this.updateDisplay(this.remainingMs);
+      }
+    });
+
+    state.on('pomodoroHistory', () => {
+      this.renderStats();
+    });
+
+    // Page Visibility API
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.isRunning) {
+        // Resync accurate remaining time
+        const now = performance.now();
+        this.remainingMs = Math.max(0, this.endTime - now);
+        this.updateDisplay(this.remainingMs);
+        if (this.remainingMs <= 0) {
+          this.completePhase();
+        }
       }
     });
   }
@@ -153,26 +176,31 @@ export class PomodoroManager {
 
     const config = state.get('pomodoro') || {};
     const longInterval = config.longBreakInterval || 4;
+    const isChaining = state.get('timerChaining') !== false;
 
     let nextAutoStart = false;
 
     if (this.currentPhase === this.phases.FOCUS) {
       this.completedSessions++;
+      const durationMins = config.workTime || 25;
+      state.addPomodoroRecord('Focus', durationMins);
+
       if (this.completedSessions % longInterval === 0) {
         this.currentPhase = this.phases.LONG_BREAK;
       } else {
         this.currentPhase = this.phases.SHORT_BREAK;
       }
-      nextAutoStart = config.autoStartBreaks;
+      nextAutoStart = isChaining && config.autoStartBreaks;
       if (window.showToast) window.showToast('🎯 Focus session complete! Take a break.');
     } else {
       this.currentPhase = this.phases.FOCUS;
-      nextAutoStart = config.autoStartFocus;
+      nextAutoStart = isChaining && config.autoStartFocus;
       if (window.showToast) window.showToast('☕ Break complete! Back to focus.');
     }
 
     this.syncConfig();
     this.updateDisplay(this.remainingMs);
+    this.renderStats();
 
     if (nextAutoStart) {
       this.start();
@@ -206,6 +234,13 @@ export class PomodoroManager {
       this.startBtn.textContent = 'Start';
       this.startBtn.classList.remove('btn--pause');
     }
+  }
+
+  renderStats() {
+    const stats = state.getPomodoroStats();
+    if (this.statTotalSessions) this.statTotalSessions.textContent = stats.totalSessions;
+    if (this.statTotalMinutes) this.statTotalMinutes.textContent = `${stats.totalMinutes}m`;
+    if (this.statTodaySessions) this.statTodaySessions.textContent = stats.todaySessions;
   }
 
   updateDisplay(ms) {

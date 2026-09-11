@@ -1,5 +1,5 @@
 /**
- * Countdown Timer Manager with multiple visual styles and audio alert
+ * Countdown Timer Manager with Custom Presets, Visual Styles & Audio Alert
  */
 import { state } from './state.js';
 import { audioSystem } from './audio.js';
@@ -15,27 +15,45 @@ export class TimerManager {
     this.displaySeconds = document.getElementById('timer-display-seconds');
     this.progressRing = document.getElementById('timer-progress-circle');
     this.progressBar = document.getElementById('timer-progress-bar');
+    this.presetsContainer = document.getElementById('timer-presets-container');
 
     this.startBtn = document.getElementById('timer-start-btn');
     this.resetBtn = document.getElementById('timer-reset-btn');
-    this.presetButtons = document.querySelectorAll('.timer-preset-btn');
+    this.savePresetBtn = document.getElementById('timer-save-preset-btn');
     this.quickAdjustButtons = document.querySelectorAll('.timer-adjust-btn');
 
-    this.totalDurationMs = 5 * 60 * 1000; // default 5 mins
+    this.totalDurationMs = 5 * 60 * 1000;
     this.remainingMs = this.totalDurationMs;
     this.endTime = 0;
     this.timerId = null;
     this.isRunning = false;
 
-    // Circumference of SVG circle (r = 88 => 2 * pi * 88 ~= 552.92)
     this.circleCircumference = 552.92;
 
     this.init();
   }
 
   init() {
+    this.renderPresets();
     this.bindEvents();
     this.updateDisplay(this.remainingMs);
+  }
+
+  renderPresets() {
+    if (!this.presetsContainer) return;
+    this.presetsContainer.innerHTML = '';
+
+    const presets = state.timerPresets || [];
+    presets.forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'timer-preset-btn';
+      btn.textContent = p.name;
+      btn.dataset.mins = p.mins;
+      btn.addEventListener('click', () => {
+        this.setDuration(p.mins * 60 * 1000);
+      });
+      this.presetsContainer.appendChild(btn);
+    });
   }
 
   bindEvents() {
@@ -45,16 +63,21 @@ export class TimerManager {
     if (this.resetBtn) {
       this.resetBtn.addEventListener('click', () => this.reset());
     }
-
-    // Quick presets
-    this.presetButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mins = parseInt(btn.dataset.mins, 10);
-        if (!isNaN(mins)) {
-          this.setDuration(mins * 60 * 1000);
+    if (this.savePresetBtn) {
+      this.savePresetBtn.addEventListener('click', () => {
+        const mins = Math.round(this.remainingMs / 60000);
+        if (mins > 0) {
+          const name = prompt('Preset name:', `${mins} min`);
+          if (name) {
+            state.addTimerPreset(name, mins);
+            this.renderPresets();
+            if (window.showToast) window.showToast(`Saved preset "${name}"`);
+          }
         }
       });
-    });
+    }
+
+    state.on('timerPresets', () => this.renderPresets());
 
     // Quick adjustments (+1m, +5m, -1m, etc.)
     this.quickAdjustButtons.forEach(btn => {
@@ -79,6 +102,18 @@ export class TimerManager {
 
     [this.hoursInput, this.minutesInput, this.secondsInput].forEach(inp => {
       if (inp) inp.addEventListener('change', onInputChange);
+    });
+
+    // Page Visibility API
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.isRunning) {
+        const now = performance.now();
+        this.remainingMs = Math.max(0, this.endTime - now);
+        this.updateDisplay(this.remainingMs);
+        if (this.remainingMs <= 0) {
+          this.complete();
+        }
+      }
     });
   }
 
@@ -184,7 +219,6 @@ export class TimerManager {
 
     audioSystem.playTimerComplete();
 
-    // Trigger visual celebration/alarm
     const container = document.getElementById('timer-container');
     if (container) {
       container.classList.add('timer-complete-pulse');
@@ -211,11 +245,13 @@ export class TimerManager {
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    if (this.displayHours) this.displayHours.textContent = String(hours).padStart(2, '0');
+    if (this.displayHours) {
+      this.displayHours.textContent = hours > 0 ? `${String(hours).padStart(2, '0')}:` : '';
+      this.displayHours.style.display = hours > 0 ? 'inline' : 'none';
+    }
     if (this.displayMinutes) this.displayMinutes.textContent = String(minutes).padStart(2, '0');
     if (this.displaySeconds) this.displaySeconds.textContent = String(seconds).padStart(2, '0');
 
-    // Progress calculations
     const ratio = this.totalDurationMs > 0 ? (this.remainingMs / this.totalDurationMs) : 0;
 
     if (this.progressRing) {

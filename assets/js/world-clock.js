@@ -1,5 +1,5 @@
 /**
- * World Clock Engine with IANA Timezone support and Day/Night calculations
+ * World Clock Engine with IANA Timezone support, Timeline Comparisons & Day/Night calculation
  */
 import { state } from './state.js';
 
@@ -54,7 +54,8 @@ export class WorldClockManager {
       city: cityObj.city,
       country: cityObj.country,
       timezone: cityObj.timezone,
-      favorite: false
+      favorite: false,
+      pinned: false
     };
     clocks.push(newClock);
     state.worldClocks = clocks;
@@ -74,8 +75,18 @@ export class WorldClockManager {
       if (c.id === id) return { ...c, favorite: !c.favorite };
       return c;
     });
-    // Sort favorites first
     clocks.sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
+    state.worldClocks = clocks;
+    state.saveToStorage();
+    state.emit('worldClocks', clocks);
+  }
+
+  togglePin(id) {
+    const clocks = state.worldClocks.map(c => {
+      if (c.id === id) return { ...c, pinned: !c.pinned };
+      return c;
+    });
+    clocks.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     state.worldClocks = clocks;
     state.saveToStorage();
     state.emit('worldClocks', clocks);
@@ -115,7 +126,7 @@ export class WorldClockManager {
 
   createClockCard(clock) {
     const card = document.createElement('div');
-    card.className = `world-card ${clock.favorite ? 'world-card--favorite' : ''}`;
+    card.className = `world-card ${clock.favorite ? 'world-card--favorite' : ''} ${clock.pinned ? 'world-card--pinned' : ''}`;
     card.id = `world-card-${clock.id}`;
     card.dataset.id = clock.id;
     card.dataset.timezone = clock.timezone;
@@ -125,6 +136,9 @@ export class WorldClockManager {
         <div class="world-card__info">
           <div class="world-card__city-row">
             <h3 class="world-card__city">${this.escapeHtml(clock.city)}</h3>
+            <button class="world-card__pin-btn" title="${clock.pinned ? 'Unpin' : 'Pin to top'}" aria-label="Pin ${this.escapeHtml(clock.city)}">
+              ${clock.pinned ? '📌' : '📍'}
+            </button>
             <button class="world-card__fav-btn" title="Toggle Favorite" aria-label="Favorite ${this.escapeHtml(clock.city)}">
               ${clock.favorite ? '★' : '☆'}
             </button>
@@ -156,14 +170,16 @@ export class WorldClockManager {
       </div>
 
       <div class="world-card__footer">
-        <button class="world-card__rename-btn" title="Rename" aria-label="Rename ${this.escapeHtml(clock.city)}">Rename</button>
-        <button class="world-card__remove-btn" title="Remove" aria-label="Remove ${this.escapeHtml(clock.city)}">Remove</button>
+        <button class="world-card__rename-btn" title="Rename">Rename</button>
+        <button class="world-card__remove-btn" title="Remove">Remove</button>
       </div>
     `;
 
-    // Bind card actions
     const favBtn = card.querySelector('.world-card__fav-btn');
     favBtn.addEventListener('click', () => this.toggleFavorite(clock.id));
+
+    const pinBtn = card.querySelector('.world-card__pin-btn');
+    pinBtn.addEventListener('click', () => this.togglePin(clock.id));
 
     const removeBtn = card.querySelector('.world-card__remove-btn');
     removeBtn.addEventListener('click', () => {
@@ -210,9 +226,7 @@ export class WorldClockManager {
         let h = parseInt(map.hour, 10);
         if (h === 24) h = 0;
         const m = parseInt(map.minute, 10);
-        const s = parseInt(map.second, 10);
 
-        // Day or Night (approx 6 AM to 6 PM)
         const isDay = h >= 6 && h < 18;
         const sunMoonEl = card.querySelector('.world-card__sun-moon');
         const dayNightTextEl = card.querySelector('.world-card__daynight-text');
@@ -220,7 +234,6 @@ export class WorldClockManager {
         if (dayNightTextEl) dayNightTextEl.textContent = isDay ? 'Day' : 'Night';
         card.classList.toggle('world-card--night', !isDay);
 
-        // Mini Analog Hands
         const hourDeg = (h % 12) * 30 + m * 0.5;
         const minDeg = m * 6;
         const miniHour = card.querySelector('.world-card__mini-hour');
@@ -228,7 +241,6 @@ export class WorldClockManager {
         if (miniHour) miniHour.style.transform = `rotate(${hourDeg}deg)`;
         if (miniMin) miniMin.style.transform = `rotate(${minDeg}deg)`;
 
-        // Digital String
         let displayHour = h;
         let ampm = '';
         if (is12Hour) {
@@ -241,22 +253,24 @@ export class WorldClockManager {
         const digitalEl = card.querySelector('.world-card__digital-time');
         if (digitalEl) digitalEl.textContent = `${hourStr}:${minStr}${ampm}`;
 
-        // Date & Offset
         const dateStrEl = card.querySelector('.world-card__date-str');
         if (dateStrEl) dateStrEl.textContent = `${map.month} ${map.day}`;
 
-        // Calculate hour offset relative to local
+        // Accurate minute-precision offset calculation
         const localNow = new Date();
         const targetDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-        const diffHours = Math.round((targetDate.getTime() - localNow.getTime()) / (1000 * 60 * 60));
+        const diffMinutesTotal = Math.round((targetDate.getTime() - localNow.getTime()) / (1000 * 60));
+        const diffHours = Math.floor(Math.abs(diffMinutesTotal) / 60);
+        const diffMinsRemainder = Math.abs(diffMinutesTotal) % 60;
+        const sign = diffMinutesTotal >= 0 ? '+' : '-';
+
         const offsetTag = card.querySelector('.world-card__offset-tag');
         if (offsetTag) {
-          if (diffHours === 0) {
+          if (diffMinutesTotal === 0) {
             offsetTag.textContent = 'Same time';
-          } else if (diffHours > 0) {
-            offsetTag.textContent = `+${diffHours} hrs`;
           } else {
-            offsetTag.textContent = `${diffHours} hrs`;
+            const minFormatted = diffMinsRemainder > 0 ? `:${String(diffMinsRemainder).padStart(2, '0')}` : '';
+            offsetTag.textContent = `${sign}${diffHours}${minFormatted} hrs`;
           }
         }
       } catch (e) {

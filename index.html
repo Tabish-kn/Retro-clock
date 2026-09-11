@@ -19,7 +19,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body class="theme-classic-cream">
+<body class="theme-classic-cream layout-desk">
 
   <!-- Retro Screen FX Layer -->
   <div class="retro-fx-layer" id="retro-fx-layer" aria-hidden="true"></div>
@@ -39,6 +39,7 @@
           <line x1="48" y1="64" x2="60" y2="64" stroke-width="4" stroke-linecap="round"/>
         </svg>
         <span>Retro Clock</span>
+        <span class="network-status-badge network-online" id="network-status-badge">Online</span>
       </div>
 
       <!-- Navigation Tabs -->
@@ -65,12 +66,23 @@
 
       <!-- Action Buttons -->
       <div class="header-actions">
+        <button class="icon-btn" id="cmd-palette-open-btn" title="Command Palette (Ctrl+K)" aria-label="Command palette">🔍</button>
+        <button class="icon-btn" id="nightstand-toggle-btn" title="Nightstand Mode (N)" aria-label="Nightstand mode">🌙</button>
+        <button class="icon-btn" id="pwa-install-btn" title="Install App" aria-label="Install application" style="display: none;">📥</button>
         <button class="icon-btn" id="shortcuts-open-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">⌨️</button>
         <button class="icon-btn" id="about-open-btn" title="About & Privacy" aria-label="About and privacy">ℹ️</button>
         <button class="icon-btn" id="fullscreen-toggle-btn" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
         <button class="icon-btn" id="settings-open-btn" title="Settings" aria-label="Open settings">⚙️</button>
       </div>
     </header>
+
+    <!-- Quick Controls Pill Bar -->
+    <div class="quick-controls-bar" id="quick-controls-bar">
+      <button class="quick-pill-btn widget-mode-btn active" data-mode="full">Desk</button>
+      <button class="quick-pill-btn widget-mode-btn" data-mode="minimal">Minimal</button>
+      <button class="quick-pill-btn widget-mode-btn" data-mode="analog-only">Analog</button>
+      <button class="quick-pill-btn widget-mode-btn" data-mode="digital-only">Digital</button>
+    </div>
 
     <!-- Main View Section Container -->
     <main class="main-view-container">
@@ -84,8 +96,8 @@
             <div class="clock__circle" id="clock-circle" aria-hidden="true">
               <div class="clock__dial-markers" id="clock-dial-markers"></div>
               <div class="clock__rounder"></div>
-              <div class="clock__hour" id="clock-hour"></div>
-              <div class="clock__minutes" id="clock-minutes"></div>
+              <div class="clock__hour hand-style-classic" id="clock-hour"></div>
+              <div class="clock__minutes hand-style-classic" id="clock-minutes"></div>
               <div class="clock__seconds" id="clock-seconds"></div>
             </div>
 
@@ -107,14 +119,6 @@
 
               <div class="clock__timezone-tag" id="clock-timezone-badge">Local</div>
             </div>
-          </div>
-
-          <!-- Display Mode Widget Switcher -->
-          <div class="timer-presets-row" style="margin-top: 1rem;">
-            <button class="timer-preset-btn widget-mode-btn active" data-mode="full">Full Desk</button>
-            <button class="timer-preset-btn widget-mode-btn" data-mode="minimal">Minimal</button>
-            <button class="timer-preset-btn widget-mode-btn" data-mode="analog-only">Analog Only</button>
-            <button class="timer-preset-btn widget-mode-btn" data-mode="digital-only">Digital Only</button>
           </div>
 
         </div>
@@ -188,23 +192,15 @@
             </div>
           </div>
 
-          <!-- Quick Presets -->
-          <div class="timer-presets-row">
-            <button class="timer-preset-btn" data-mins="1">1m</button>
-            <button class="timer-preset-btn" data-mins="5">5m</button>
-            <button class="timer-preset-btn" data-mins="10">10m</button>
-            <button class="timer-preset-btn" data-mins="15">15m</button>
-            <button class="timer-preset-btn" data-mins="25">25m</button>
-            <button class="timer-preset-btn" data-mins="30">30m</button>
-            <button class="timer-preset-btn" data-mins="45">45m</button>
-            <button class="timer-preset-btn" data-mins="60">60m</button>
-          </div>
+          <!-- Dynamic Presets Container -->
+          <div class="timer-presets-row" id="timer-presets-container"></div>
 
-          <!-- Quick Adjustments -->
+          <!-- Quick Adjustments & Save -->
           <div class="timer-presets-row">
             <button class="timer-adjust-btn" data-seconds="60">+1m</button>
             <button class="timer-adjust-btn" data-seconds="300">+5m</button>
             <button class="timer-adjust-btn" data-seconds="-60">-1m</button>
+            <button class="timer-adjust-btn" id="timer-save-preset-btn" title="Save duration as preset">💾 Save Preset</button>
           </div>
 
           <div class="controls-row">
@@ -243,11 +239,39 @@
             <button class="control-btn" id="pomodoro-skip-btn">Skip</button>
             <button class="control-btn" id="pomodoro-reset-btn">Reset</button>
           </div>
+
+          <!-- Productivity Stats Summary -->
+          <div class="pomo-stats-grid">
+            <div class="pomo-stat-card">
+              <div class="pomo-stat-val" id="pomo-stat-today-sessions">0</div>
+              <div class="pomo-stat-lbl">Today</div>
+            </div>
+            <div class="pomo-stat-card">
+              <div class="pomo-stat-val" id="pomo-stat-total-sessions">0</div>
+              <div class="pomo-stat-lbl">Sessions</div>
+            </div>
+            <div class="pomo-stat-card">
+              <div class="pomo-stat-val" id="pomo-stat-total-minutes">0m</div>
+              <div class="pomo-stat-lbl">Focus Time</div>
+            </div>
+          </div>
         </div>
       </section>
 
     </main>
 
+  </div>
+
+  <!--=============== COMMAND PALETTE MODAL ===============-->
+  <div class="modal-overlay" id="command-palette-modal" aria-hidden="true" style="z-index: 300;">
+    <div class="command-palette" role="dialog" aria-label="Command Palette">
+      <div class="command-search-header">
+        <span>🔍</span>
+        <input type="text" id="cmd-palette-input" placeholder="Type a command or jump to view (e.g. Timer, Midnight, Nightstand)...">
+        <button class="icon-btn" id="cmd-palette-close-btn" aria-label="Close command palette" style="min-height: 32px; min-width: 32px;">✕</button>
+      </div>
+      <div class="command-list" id="cmd-palette-list"></div>
+    </div>
   </div>
 
   <!--=============== SETTINGS DRAWER ===============-->
@@ -260,7 +284,7 @@
       </div>
 
       <div class="drawer-search-box">
-        <input type="text" class="search-input" id="settings-search-input" placeholder="Search settings (theme, sound, clock...)">
+        <input type="text" class="search-input" id="settings-search-input" placeholder="Search settings (theme, sound, hands, layout...)">
       </div>
 
       <!-- Settings Tab Pills -->
@@ -336,6 +360,18 @@
 
           <div class="setting-row">
             <div class="setting-label-block">
+              <span class="setting-label">Layout Preset</span>
+            </div>
+            <select class="retro-select" id="set-layout-preset">
+              <option value="desk">Desk (Standard)</option>
+              <option value="wall">Wall Clock (Large)</option>
+              <option value="travel">Travel (Compact)</option>
+              <option value="presentation">Presentation Mode</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
               <span class="setting-label">Main Timezone</span>
             </div>
             <select class="retro-select" id="set-timezone">
@@ -353,7 +389,7 @@
           </div>
         </div>
 
-        <!-- Panel: Clock Dial -->
+        <!-- Panel: Clock Dial & Hands -->
         <div class="settings-panel" id="settings-panel-clock">
           <div class="setting-row">
             <div class="setting-label-block">
@@ -366,6 +402,41 @@
               <option value="arabic">Arabic Numerals (1-12)</option>
               <option value="minimal">Minimal</option>
               <option value="none">No Markers</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Hand Style</span>
+            </div>
+            <select class="retro-select" id="set-hand-style">
+              <option value="classic">Classic Rounded</option>
+              <option value="modern">Modern Precision</option>
+              <option value="bauhaus">Bauhaus Straight</option>
+              <option value="broad">Broad Studio</option>
+              <option value="pointer">Pointer Arrow</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Hand Thickness</span>
+            </div>
+            <select class="retro-select" id="set-hand-thickness">
+              <option value="thin">Thin</option>
+              <option value="medium">Medium</option>
+              <option value="thick">Thick</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Marker Thickness</span>
+            </div>
+            <select class="retro-select" id="set-marker-thickness">
+              <option value="thin">Thin</option>
+              <option value="medium">Medium</option>
+              <option value="thick">Thick</option>
             </select>
           </div>
 
@@ -608,6 +679,21 @@
               <option value="0">Never</option>
             </select>
           </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Timer Chaining</span>
+              <span class="setting-desc">Auto-advance focus & break periods</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-timer-chaining">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem;">
+            <button class="primary-btn" id="clear-pomo-history-btn" style="width: 100%;">Clear Productivity History</button>
+          </div>
         </div>
 
         <!-- Panel: Accessibility -->
@@ -728,16 +814,18 @@
         <button class="icon-btn modal-close-btn" id="shortcuts-close-btn" aria-label="Close dialog">✕</button>
       </div>
       <table class="shortcuts-table">
+        <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Open Command Palette</td></tr>
         <tr><td><kbd>C</kbd></td><td>Switch to Main Clock view</td></tr>
         <tr><td><kbd>W</kbd></td><td>Switch to World Clock view</td></tr>
         <tr><td><kbd>A</kbd></td><td>Switch to Alarm view</td></tr>
         <tr><td><kbd>S</kbd></td><td>Switch to Stopwatch view</td></tr>
         <tr><td><kbd>T</kbd></td><td>Switch to Countdown Timer view</td></tr>
         <tr><td><kbd>P</kbd></td><td>Switch to Pomodoro Focus view</td></tr>
+        <tr><td><kbd>N</kbd></td><td>Toggle Nightstand / Ambient Mode</td></tr>
         <tr><td><kbd>Space</kbd></td><td>Start / Pause active timer or stopwatch</td></tr>
         <tr><td><kbd>F</kbd></td><td>Toggle Fullscreen Mode</td></tr>
         <tr><td><kbd>D</kbd></td><td>Toggle Midnight / Light Theme</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Close drawers / exit fullscreen</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close drawers / exit fullscreen or nightstand</td></tr>
       </table>
     </div>
   </div>

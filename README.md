@@ -9,6 +9,7 @@ Preserves the distinctive tactile aesthetic of a physical retro desk clock (hori
 ## ✨ Features
 
 ### 🕒 1. Core Clock Engine
+
 - **Accurate Analog Dial**: Continuous smooth second-hand sweep or discrete mechanical ticking step, fractional hour and minute hand positioning.
 - **Configurable Face Styles**: Minimal, Classic, Retro, Modern, Roman Numerals (`I`–`XII`), Arabic Numerals (`1`–`12`), Minute Ticks, and Quarter markers (`12/3/6/9`).
 - **Digital Display**: 12-hour (with AM/PM) or 24-hour mode, show/hide seconds, leading zero toggle.
@@ -16,6 +17,7 @@ Preserves the distinctive tactile aesthetic of a physical retro desk clock (hori
 - **Timezone Support**: Local system time, UTC, or searchable IANA timezones with live DST calculation.
 
 ### 🎨 2. Themes & 3D Case Styles
+
 - **10 Built-in Retro Themes**:
   - *Classic Cream* (Original iconic Braun/Dieter Rams warm off-white)
   - *Midnight* (Deep obsidian with teal phosphor)
@@ -32,25 +34,30 @@ Preserves the distinctive tactile aesthetic of a physical retro desk clock (hori
 - **Retro Screen FX**: CRT screen curvature, scanlines, phosphor glow, and vignette overlays.
 
 ### 🌍 3. World Clock
+
 - Add, search, favorite, rename, and remove global cities.
 - Automatic day/night indicator with sun/moon icons and accessible text.
 - Synchronized mini analog dials + digital readouts + hour offset relative to local time.
 
 ### ⏰ 4. Multi-Alarm Manager
+
 - Create multiple alarms with custom labels and recurrence (Every day, Weekdays, Weekends, Custom days).
 - Snooze (5m) and Stop controls.
 - Web Audio API synthesized retro alarm beeps (no external audio downloads required).
 - Next alarm countdown badge.
 
 ### ⏱️ 5. High-Precision Stopwatch
+
 - Sub-millisecond timing using `performance.now()`.
 - Lap recorder with split time, total time, and fastest/slowest lap highlighting.
 
 ### ⏳ 6. Countdown Timer & 🎯 Pomodoro
+
 - **Timer**: Circular SVG progress ring, linear bar, quick presets (1m, 5m, 10m, 15m, 25m, 30m, 45m, 60m), and finish alarm chime.
 - **Pomodoro Focus**: Work / Short Break / Long Break cycle manager with streak counter, auto-start options, and Zen acoustic bell.
 
 ### ⚙️ 7. Settings, Sharing & PWA
+
 - **Searchable Settings Drawer**: Instant search across all configuration options.
 - **JSON Import / Export & Reset**: Backup and restore configuration files safely.
 - **Shareable URLs**: Share your theme and clock setup via URL query params (`?theme=midnight&case=brushed-metal`).
@@ -64,17 +71,19 @@ Preserves the distinctive tactile aesthetic of a physical retro desk clock (hori
 
 | Key | Action |
 | --- | --- |
-| <kbd>C</kbd> | Switch to Clock view |
-| <kbd>W</kbd> | Switch to World Clock view |
-| <kbd>A</kbd> | Switch to Alarm view |
-| <kbd>S</kbd> | Switch to Stopwatch view |
-| <kbd>T</kbd> | Switch to Countdown Timer view |
-| <kbd>P</kbd> | Switch to Pomodoro Focus view |
-| <kbd>Space</kbd> | Start / Pause active timer or stopwatch |
-| <kbd>F</kbd> | Toggle Fullscreen Mode |
-| <kbd>D</kbd> | Toggle Midnight / Light Theme |
-| <kbd>Esc</kbd> | Close drawer/modals or exit fullscreen |
-| <kbd>?</kbd> | Open Shortcuts Help Dialog |
+| `Ctrl+K` / `Cmd+K` | Open Command Palette |
+| `C` | Switch to Clock view |
+| `W` | Switch to World Clock view |
+| `A` | Switch to Alarm view |
+| `S` | Switch to Stopwatch view |
+| `T` | Switch to Countdown Timer view |
+| `P` | Switch to Pomodoro Focus view |
+| `N` | Toggle Nightstand / Ambient Mode |
+| `Space` | Start / Pause active timer or stopwatch |
+| `F` | Toggle Fullscreen Mode |
+| `D` | Toggle Midnight / Light Theme |
+| `Esc` | Close drawer/modals or exit fullscreen |
+| `?` | Open Shortcuts Help Dialog |
 
 ---
 
