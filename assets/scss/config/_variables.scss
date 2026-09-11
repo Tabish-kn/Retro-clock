@@ -1,26 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');
+/* Variables and Design Tokens for Retro Clock */
+:root {
+  --bg-color: hsl(0, 0%, 78%);
+  --case-bg: hsl(75, 15%, 85%);
+  --face-bg: hsl(75, 15%, 88%);
+  --text-primary: hsl(75, 4%, 14%);
+  --text-secondary: hsl(75, 4%, 45%);
+  --text-light: hsl(75, 4%, 70%);
+  --border-color: hsl(75, 4%, 18%);
+  --accent-color: hsl(2, 72%, 50%);
+  
+  --hand-hour: hsl(2, 72%, 50%);
+  --hand-min: hsl(2, 72%, 50%);
+  --hand-sec: hsl(2, 85%, 55%);
+  --pin-color: hsl(75, 4%, 18%);
 
-:root{
+  --ext-shadow-1: 6px 6px 0 hsl(0, 0%, 65%);
+  --ext-shadow-2: 12px 12px 0 hsl(75, 4%, 18%);
+  --ext-inset-1: inset 8px 8px 0 hsl(0, 0%, 78%);
+  --ext-inset-2: inset 10px 10px 0 hsl(75, 4%, 68%);
 
---red-color:#ff3b30;
---second-color:#222;
+  --surface-panel: hsla(75, 15%, 90%, 0.85);
+  --surface-card: hsl(75, 15%, 92%);
+  --surface-hover: hsl(75, 15%, 80%);
 
---black-color:#3a3a3a;
+  --font-main: "Montserrat", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  
+  --h1-size: 2.25rem;
+  --h2-size: 1.5rem;
+  --h3-size: 1.15rem;
+  --body-size: 0.95rem;
+  --small-size: 0.813rem;
+  
+  --radius-pill: 10rem;
+  --radius-card: 1.25rem;
+  --radius-btn: 0.75rem;
 
---body-color:#cfcfcf;
-
---container-color:#ece9dc;
-
---text-color:#222;
-
---text-light:#888;
-
---body-font:'Montserrat',sans-serif;
-
---h1:2rem;
-
---h2:1.3rem;
-
---small:.85rem;
-
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -66,6 +66,7 @@
       <!-- Action Buttons -->
       <div class="header-actions">
         <button class="icon-btn" id="shortcuts-open-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">⌨️</button>
+        <button class="icon-btn" id="about-open-btn" title="About & Privacy" aria-label="About and privacy">ℹ️</button>
         <button class="icon-btn" id="fullscreen-toggle-btn" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
         <button class="icon-btn" id="settings-open-btn" title="Settings" aria-label="Open settings">⚙️</button>
       </div>
@@ -500,12 +501,28 @@
               <input type="color" class="color-picker-input" id="custom-color-text-pri">
             </div>
             <div class="setting-row">
-              <span class="setting-label">Hand Colors (Hour/Min)</span>
+              <span class="setting-label">Secondary Text</span>
+              <input type="color" class="color-picker-input" id="custom-color-text-sec">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Border / Pin Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-border">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Hour Hand Color</span>
               <input type="color" class="color-picker-input" id="custom-color-hand-hour">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Minute Hand Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-hand-min">
             </div>
             <div class="setting-row">
               <span class="setting-label">Second Hand Color</span>
               <input type="color" class="color-picker-input" id="custom-color-hand-sec">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Accent Highlight Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-accent">
             </div>
           </div>
         </div>
@@ -722,6 +739,25 @@
         <tr><td><kbd>D</kbd></td><td>Toggle Midnight / Light Theme</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Close drawers / exit fullscreen</td></tr>
       </table>
+    </div>
+  </div>
+
+  <!-- 5. About & Privacy Modal -->
+  <div class="modal-overlay" id="about-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-label="About Retro Clock">
+      <div class="modal-header">
+        <h3 class="modal-title">About Retro Clock</h3>
+        <button class="icon-btn modal-close-btn" id="about-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.9rem; line-height: 1.5;">
+        <p><strong>Retro Clock v2.0</strong> is a high-precision, tactile digital desk clock inspired by 1970s–1980s industrial product design.</p>
+        <p>Features include an accurate analog clock, world clocks with DST support, alarms with synthesized sounds, millisecond stopwatch, countdown timer, and Pomodoro focus utility.</p>
+        <div style="background: var(--surface-panel); padding: 0.75rem; border-radius: var(--radius-btn); border: 1px solid var(--border-color);">
+          <strong style="display: block; margin-bottom: 0.25rem;">🔒 Privacy Statement</strong>
+          <span>Zero tracking, zero cookies, zero analytics. All your clock configurations, alarms, and preferences are stored 100% locally on your device via LocalStorage.</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Works offline as an installable Progressive Web App (PWA).</p>
+      </div>
     </div>
   </div>
 
