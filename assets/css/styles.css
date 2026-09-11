@@ -1,197 +1,1687 @@
 /*=============== GOOGLE FONTS ===============*/
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
 
-/*=============== VARIABLES CSS ===============*/
+/*=============== DESIGN TOKENS & ROOT CSS ===============*/
 :root {
-  /*========== Colors ==========*/
-  /*Color mode HSL(hue, saturation, lightness)*/
-  --red-color: hsl(2, 72%, 50%);
-  --black-color: hsl(75, 4%, 18%);
-  --text-color: hsl(75, 4%, 12%);
-  --text-color-light: hsl(75, 4%, 75%);
-  --body-color: hsl(0, 0%, 75%);
-  --container-color: hsl(75, 15%, 85%);
+  /* Default: Classic Cream Theme */
+  --bg-color: hsl(0, 0%, 78%);
+  --case-bg: hsl(75, 15%, 85%);
+  --face-bg: hsl(75, 15%, 88%);
+  --text-primary: hsl(75, 4%, 14%);
+  --text-secondary: hsl(75, 4%, 45%);
+  --text-light: hsl(75, 4%, 70%);
+  --border-color: hsl(75, 4%, 18%);
+  --accent-color: hsl(2, 72%, 50%);
+  
+  --hand-hour: hsl(2, 72%, 50%);
+  --hand-min: hsl(2, 72%, 50%);
+  --hand-sec: hsl(2, 85%, 55%);
+  --pin-color: hsl(75, 4%, 18%);
 
-  /*========== Font and typography ==========*/
-  /*.5rem = 8px | 1rem = 16px ...*/
-  --body-font: "Montserrat", sans-serif;
-  --h2-font-size: 1.25rem;
-  --small-font-size: .813rem;
+  /* 3D Extrusion Shadows */
+  --ext-shadow-1: 6px 6px 0 hsl(0, 0%, 65%);
+  --ext-shadow-2: 12px 12px 0 hsl(75, 4%, 18%);
+  --ext-inset-1: inset 8px 8px 0 hsl(0, 0%, 78%);
+  --ext-inset-2: inset 10px 10px 0 hsl(75, 4%, 68%);
+
+  --surface-panel: hsla(75, 15%, 90%, 0.85);
+  --surface-card: hsl(75, 15%, 92%);
+  --surface-hover: hsl(75, 15%, 80%);
+
+  /* Typography */
+  --font-main: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Space Mono", monospace;
+  
+  --h1-size: 2.25rem;
+  --h2-size: 1.5rem;
+  --h3-size: 1.15rem;
+  --body-size: 0.95rem;
+  --small-size: 0.813rem;
+  
+  --radius-pill: 10rem;
+  --radius-card: 1.25rem;
+  --radius-btn: 0.75rem;
+
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/*========== Responsive typography ==========*/
-@media screen and (min-width: 1024px) {
-  :root {
-    --h1-font-size: 2.25rem;
-    --h2-font-size: 1.5rem;
+/*=============== THEME PRESETS ===============*/
+/* 1. Midnight */
+body.theme-midnight {
+  --bg-color: hsl(220, 18%, 10%);
+  --case-bg: hsl(220, 16%, 16%);
+  --face-bg: hsl(220, 18%, 13%);
+  --text-primary: hsl(210, 20%, 94%);
+  --text-secondary: hsl(215, 15%, 65%);
+  --text-light: hsl(215, 15%, 35%);
+  --border-color: hsl(215, 20%, 26%);
+  --accent-color: hsl(175, 80%, 48%);
+  --hand-hour: hsl(175, 80%, 48%);
+  --hand-min: hsl(175, 80%, 48%);
+  --hand-sec: hsl(350, 90%, 60%);
+  --pin-color: hsl(210, 20%, 94%);
+  --ext-shadow-1: 6px 6px 0 hsl(220, 18%, 8%);
+  --ext-shadow-2: 14px 14px 0 hsl(220, 25%, 5%);
+  --ext-inset-1: inset 8px 8px 0 hsl(220, 16%, 22%);
+  --ext-inset-2: inset 10px 10px 0 hsl(220, 18%, 10%);
+  --surface-panel: hsla(220, 16%, 18%, 0.85);
+  --surface-card: hsl(220, 16%, 20%);
+  --surface-hover: hsl(220, 16%, 25%);
+}
+
+/* 2. Orange Retro (Braun 1970s aesthetic) */
+body.theme-orange-retro {
+  --bg-color: hsl(38, 25%, 76%);
+  --case-bg: hsl(28, 85%, 52%);
+  --face-bg: hsl(40, 30%, 90%);
+  --text-primary: hsl(30, 10%, 12%);
+  --text-secondary: hsl(30, 8%, 40%);
+  --text-light: hsl(30, 8%, 65%);
+  --border-color: hsl(25, 20%, 15%);
+  --accent-color: hsl(28, 95%, 45%);
+  --hand-hour: hsl(25, 20%, 15%);
+  --hand-min: hsl(25, 20%, 15%);
+  --hand-sec: hsl(45, 100%, 50%);
+  --pin-color: hsl(25, 20%, 15%);
+  --ext-shadow-1: 6px 6px 0 hsl(28, 70%, 40%);
+  --ext-shadow-2: 12px 12px 0 hsl(25, 20%, 15%);
+  --ext-inset-1: inset 8px 8px 0 hsl(28, 85%, 58%);
+  --ext-inset-2: inset 10px 10px 0 hsl(28, 70%, 42%);
+  --surface-panel: hsla(40, 30%, 92%, 0.88);
+  --surface-card: hsl(40, 30%, 94%);
+  --surface-hover: hsl(38, 25%, 82%);
+}
+
+/* 3. Green Terminal (CRT Phosphor) */
+body.theme-green-terminal {
+  --bg-color: hsl(150, 30%, 6%);
+  --case-bg: hsl(150, 20%, 12%);
+  --face-bg: hsl(150, 40%, 8%);
+  --text-primary: hsl(140, 100%, 55%);
+  --text-secondary: hsl(140, 70%, 40%);
+  --text-light: hsl(140, 50%, 25%);
+  --border-color: hsl(140, 80%, 35%);
+  --accent-color: hsl(140, 100%, 50%);
+  --hand-hour: hsl(140, 100%, 60%);
+  --hand-min: hsl(140, 100%, 60%);
+  --hand-sec: hsl(60, 100%, 55%);
+  --pin-color: hsl(140, 100%, 50%);
+  --ext-shadow-1: 6px 6px 0 hsl(150, 30%, 4%);
+  --ext-shadow-2: 12px 12px 0 hsl(140, 80%, 20%);
+  --ext-inset-1: inset 8px 8px 0 hsl(150, 20%, 16%);
+  --ext-inset-2: inset 10px 10px 0 hsl(150, 30%, 7%);
+  --surface-panel: hsla(150, 20%, 14%, 0.9);
+  --surface-card: hsl(150, 20%, 16%);
+  --surface-hover: hsl(150, 25%, 22%);
+}
+
+/* 4. Blue Vintage */
+body.theme-blue-vintage {
+  --bg-color: hsl(205, 30%, 82%);
+  --case-bg: hsl(210, 65%, 45%);
+  --face-bg: hsl(205, 30%, 94%);
+  --text-primary: hsl(215, 35%, 15%);
+  --text-secondary: hsl(215, 20%, 45%);
+  --text-light: hsl(215, 15%, 70%);
+  --border-color: hsl(215, 45%, 20%);
+  --accent-color: hsl(4, 85%, 55%);
+  --hand-hour: hsl(215, 45%, 20%);
+  --hand-min: hsl(215, 45%, 20%);
+  --hand-sec: hsl(4, 85%, 55%);
+  --pin-color: hsl(215, 45%, 20%);
+  --ext-shadow-1: 6px 6px 0 hsl(210, 60%, 35%);
+  --ext-shadow-2: 12px 12px 0 hsl(215, 45%, 20%);
+  --ext-inset-1: inset 8px 8px 0 hsl(210, 65%, 52%);
+  --ext-inset-2: inset 10px 10px 0 hsl(210, 60%, 38%);
+  --surface-panel: hsla(205, 30%, 95%, 0.9);
+  --surface-card: hsl(205, 30%, 96%);
+  --surface-hover: hsl(205, 30%, 88%);
+}
+
+/* 5. Red Alert */
+body.theme-red-alert {
+  --bg-color: hsl(0, 15%, 12%);
+  --case-bg: hsl(0, 75%, 42%);
+  --face-bg: hsl(0, 15%, 16%);
+  --text-primary: hsl(0, 0%, 96%);
+  --text-secondary: hsl(0, 20%, 70%);
+  --text-light: hsl(0, 15%, 40%);
+  --border-color: hsl(0, 40%, 15%);
+  --accent-color: hsl(45, 100%, 52%);
+  --hand-hour: hsl(0, 0%, 96%);
+  --hand-min: hsl(0, 0%, 96%);
+  --hand-sec: hsl(45, 100%, 52%);
+  --pin-color: hsl(0, 0%, 96%);
+  --ext-shadow-1: 6px 6px 0 hsl(0, 70%, 30%);
+  --ext-shadow-2: 12px 12px 0 hsl(0, 40%, 10%);
+  --ext-inset-1: inset 8px 8px 0 hsl(0, 75%, 48%);
+  --ext-inset-2: inset 10px 10px 0 hsl(0, 70%, 32%);
+  --surface-panel: hsla(0, 15%, 18%, 0.9);
+  --surface-card: hsl(0, 15%, 22%);
+  --surface-hover: hsl(0, 20%, 28%);
+}
+
+/* 6. Monochrome (Swiss Studio) */
+body.theme-monochrome {
+  --bg-color: hsl(0, 0%, 90%);
+  --case-bg: hsl(0, 0%, 100%);
+  --face-bg: hsl(0, 0%, 96%);
+  --text-primary: hsl(0, 0%, 8%);
+  --text-secondary: hsl(0, 0%, 45%);
+  --text-light: hsl(0, 0%, 75%);
+  --border-color: hsl(0, 0%, 10%);
+  --accent-color: hsl(0, 0%, 10%);
+  --hand-hour: hsl(0, 0%, 10%);
+  --hand-min: hsl(0, 0%, 10%);
+  --hand-sec: hsl(0, 0%, 40%);
+  --pin-color: hsl(0, 0%, 10%);
+  --ext-shadow-1: 6px 6px 0 hsl(0, 0%, 80%);
+  --ext-shadow-2: 12px 12px 0 hsl(0, 0%, 10%);
+  --ext-inset-1: inset 8px 8px 0 hsl(0, 0%, 95%);
+  --ext-inset-2: inset 10px 10px 0 hsl(0, 0%, 85%);
+  --surface-panel: hsla(0, 0%, 98%, 0.9);
+  --surface-card: hsl(0, 0%, 100%);
+  --surface-hover: hsl(0, 0%, 92%);
+}
+
+/* 7. Warm Beige */
+body.theme-warm-beige {
+  --bg-color: hsl(35, 30%, 85%);
+  --case-bg: hsl(35, 38%, 92%);
+  --face-bg: hsl(35, 30%, 95%);
+  --text-primary: hsl(30, 25%, 18%);
+  --text-secondary: hsl(30, 15%, 50%);
+  --text-light: hsl(30, 15%, 75%);
+  --border-color: hsl(30, 25%, 25%);
+  --accent-color: hsl(15, 65%, 48%);
+  --hand-hour: hsl(30, 25%, 25%);
+  --hand-min: hsl(30, 25%, 25%);
+  --hand-sec: hsl(15, 65%, 48%);
+  --pin-color: hsl(30, 25%, 25%);
+  --ext-shadow-1: 6px 6px 0 hsl(35, 25%, 75%);
+  --ext-shadow-2: 12px 12px 0 hsl(30, 25%, 25%);
+  --ext-inset-1: inset 8px 8px 0 hsl(35, 38%, 96%);
+  --ext-inset-2: inset 10px 10px 0 hsl(35, 30%, 80%);
+  --surface-panel: hsla(35, 38%, 95%, 0.9);
+  --surface-card: hsl(35, 38%, 96%);
+  --surface-hover: hsl(35, 30%, 88%);
+}
+
+/* 8. Cyber Retro (Synthwave 80s) */
+body.theme-cyber-retro {
+  --bg-color: hsl(265, 35%, 10%);
+  --case-bg: hsl(265, 30%, 18%);
+  --face-bg: hsl(270, 35%, 13%);
+  --text-primary: hsl(320, 100%, 75%);
+  --text-secondary: hsl(190, 95%, 65%);
+  --text-light: hsl(265, 20%, 45%);
+  --border-color: hsl(320, 80%, 50%);
+  --accent-color: hsl(185, 100%, 50%);
+  --hand-hour: hsl(320, 100%, 70%);
+  --hand-min: hsl(185, 100%, 65%);
+  --hand-sec: hsl(50, 100%, 60%);
+  --pin-color: hsl(185, 100%, 50%);
+  --ext-shadow-1: 6px 6px 0 hsl(265, 40%, 8%);
+  --ext-shadow-2: 14px 14px 0 hsl(320, 80%, 35%);
+  --ext-inset-1: inset 8px 8px 0 hsl(265, 30%, 24%);
+  --ext-inset-2: inset 10px 10px 0 hsl(265, 35%, 12%);
+  --surface-panel: hsla(265, 30%, 20%, 0.88);
+  --surface-card: hsl(265, 30%, 22%);
+  --surface-hover: hsl(265, 35%, 28%);
+}
+
+/* 9. Sunset */
+body.theme-sunset {
+  --bg-color: hsl(15, 35%, 80%);
+  --case-bg: hsl(12, 70%, 60%);
+  --face-bg: hsl(35, 55%, 90%);
+  --text-primary: hsl(10, 35%, 15%);
+  --text-secondary: hsl(10, 20%, 45%);
+  --text-light: hsl(10, 20%, 70%);
+  --border-color: hsl(10, 45%, 20%);
+  --accent-color: hsl(340, 80%, 50%);
+  --hand-hour: hsl(10, 45%, 20%);
+  --hand-min: hsl(10, 45%, 20%);
+  --hand-sec: hsl(340, 80%, 50%);
+  --pin-color: hsl(10, 45%, 20%);
+  --ext-shadow-1: 6px 6px 0 hsl(12, 60%, 48%);
+  --ext-shadow-2: 12px 12px 0 hsl(10, 45%, 20%);
+  --ext-inset-1: inset 8px 8px 0 hsl(12, 70%, 66%);
+  --ext-inset-2: inset 10px 10px 0 hsl(12, 60%, 50%);
+  --surface-panel: hsla(35, 55%, 94%, 0.9);
+  --surface-card: hsl(35, 55%, 96%);
+  --surface-hover: hsl(35, 45%, 85%);
+}
+
+/* 10. Custom Theme */
+body.theme-custom {
+  --bg-color: var(--custom-bg, #c8c7be);
+  --case-bg: var(--custom-case-bg, #deddd0);
+  --face-bg: var(--custom-face-bg, #eae8dc);
+  --text-primary: var(--custom-text-primary, #20221c);
+  --text-secondary: var(--custom-text-secondary, #686b5e);
+  --border-color: var(--custom-border, #2c2e26);
+  --accent-color: var(--custom-accent, #d63031);
+  --hand-hour: var(--custom-hand-hour, #d63031);
+  --hand-min: var(--custom-hand-min, #d63031);
+  --hand-sec: var(--custom-hand-sec, #e74c3c);
+  --pin-color: var(--custom-border, #2c2e26);
+}
+
+/* System / Color Mode overrides */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-mode="light"]) body:not([class*="theme-"]) {
+    --bg-color: hsl(220, 18%, 10%);
+    --case-bg: hsl(220, 16%, 16%);
+    --face-bg: hsl(220, 18%, 13%);
+    --text-primary: hsl(210, 20%, 94%);
+    --text-secondary: hsl(215, 15%, 65%);
+    --text-light: hsl(215, 15%, 35%);
+    --border-color: hsl(215, 20%, 26%);
+    --surface-panel: hsla(220, 16%, 18%, 0.85);
+    --surface-card: hsl(220, 16%, 20%);
+    --surface-hover: hsl(220, 16%, 25%);
   }
 }
 
-/*=============== BASE ===============*/
-* {
+/*=============== BASE & RESET ===============*/
+*, *::before, *::after {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: var(--body-font);
-  background-color: var(--body-color);
-  color: var(--text-color);
+  font-family: var(--font-main);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  transition: background-color var(--transition-smooth), color var(--transition-smooth);
 }
 
-/*=============== CLOCK ===============*/
-.container {
-  height: 100vh;
-  display: grid;
-  place-items: center;
-  margin-inline: 1.5rem;
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: var(--body-size);
+}
+
+/* Accessible focus ring */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/*=============== APP CONTAINER & LAYOUT ===============*/
+.app-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+/*=============== HEADER & NAV BAR ===============*/
+.app-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-brand__icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* Tactile Retro Nav Tabs */
+.nav-dock {
+  display: flex;
+  align-items: center;
+  background: var(--surface-panel);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem;
+  box-shadow: 2px 2px 0 var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-dock::-webkit-scrollbar { display: none; }
+
+.nav-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-pill);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.nav-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.nav-tab-btn--active {
+  color: var(--text-primary);
+  background: var(--case-bg);
+  border: 1.5px solid var(--border-color);
+  box-shadow: 1px 1px 0 var(--border-color);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--border-color);
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 2px 2px 0 var(--border-color);
+  font-size: 1.15rem;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.icon-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--border-color);
+}
+
+.icon-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-color);
+}
+
+/*=============== VIEW CONTAINERS ===============*/
+.main-view-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.view-section {
+  display: none;
+  width: 100%;
+  animation: fadeIn 0.25s ease forwards;
+}
+
+.view-section--active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/*=============== 1. CORE CLOCK VIEW ===============*/
+.clock-view-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
 }
 
 .clock {
   width: 100%;
-  height: 176px;
-  background-color: var(--container-color);
+  max-width: 640px;
+  height: 280px;
+  background-color: var(--case-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  column-gap: 1rem;
-  border: 3px solid var(--black-color);
-  border-radius: 10rem;
-  box-shadow: 6px 6px 0 hsl(0, 0%, 65%), 
-              12px 12px 0 hsl(75, 4%, 18%), 
-              inset 10px 10px 0 hsl(0, 0%, 75%), 
-              inset 11px 11px 0 hsl(75, 4%, 65%);
+  column-gap: 2.5rem;
+  border: 4px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--ext-shadow-1), var(--ext-shadow-2), var(--ext-inset-1), var(--ext-inset-2);
+  padding: 1.5rem 2.5rem;
+  position: relative;
+  transition: all var(--transition-smooth);
 }
 
+/* Case Styles */
+.clock.case-brushed-metal {
+  background: linear-gradient(135deg, hsl(0, 0%, 75%) 0%, hsl(0, 0%, 90%) 50%, hsl(0, 0%, 70%) 100%);
+  border-color: hsl(0, 0%, 30%);
+  box-shadow: 6px 6px 0 hsl(0, 0%, 50%), 12px 12px 0 hsl(0, 0%, 20%), inset 2px 2px 4px rgba(255,255,255,0.8), inset -2px -2px 4px rgba(0,0,0,0.4);
+}
+
+.clock.case-cream-retro {
+  background-color: hsl(40, 30%, 92%);
+  border-color: hsl(30, 20%, 22%);
+  box-shadow: 8px 8px 0 hsl(40, 20%, 78%), 16px 16px 0 hsl(30, 20%, 22%), inset 6px 6px 0 hsl(40, 30%, 96%), inset 8px 8px 0 hsl(40, 20%, 82%);
+}
+
+.clock.case-dark-retro {
+  background-color: hsl(220, 10%, 18%);
+  border-color: hsl(220, 10%, 10%);
+  box-shadow: 6px 6px 0 hsl(220, 10%, 14%), 14px 14px 0 hsl(220, 15%, 8%), inset 6px 6px 0 hsl(220, 10%, 24%), inset 8px 8px 0 hsl(220, 10%, 12%);
+}
+
+.clock.case-glass {
+  background: hsla(0, 0%, 100%, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15), inset 0 0 16px rgba(255, 255, 255, 0.3);
+}
+
+.clock.case-minimal-flat {
+  background-color: var(--case-bg);
+  border: 3px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--border-color);
+}
+
+/* Clock Sizes */
+.clock.clock-size-small { max-width: 460px; height: 210px; }
+.clock.clock-size-large { max-width: 780px; height: 340px; }
+.clock.clock-size-xlarge { max-width: 920px; height: 400px; }
+
+/* Clock Circle / Dial */
 .clock__circle {
   position: relative;
-  width: 100px;
-  height: 100px;
-  border: 3px solid var(--black-color);
-  background-color: var(--container-color);
+  width: 160px;
+  height: 160px;
+  border: 4px solid var(--border-color);
+  background-color: var(--face-bg);
   border-radius: 50%;
-  box-shadow: inset 2px 2px 8px hsla(0, 0%, 0%, .4);
+  box-shadow: inset 3px 3px 10px hsla(0, 0%, 0%, 0.25);
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
 }
 
+.clock-size-small .clock__circle { width: 120px; height: 120px; }
+.clock-size-large .clock__circle { width: 200px; height: 200px; }
+.clock-size-xlarge .clock__circle { width: 240px; height: 240px; }
+
+/* Center Pin */
 .clock__rounder {
-  width: 6px;
-  height: 6px;
-  background-color: var(--black-color);
+  width: 10px;
+  height: 10px;
+  background-color: var(--pin-color);
   border-radius: 50%;
-  box-shadow: 0 0 6px hsla(0, 0%, 0%, .25);
-  z-index: 2;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+  position: absolute;
 }
 
+/* Hands */
 .clock__hour {
-  width: 2px;
-  height: 25px;
-  background-color: var(--red-color);
-}
-
-.clock__minutes {
-  width: 2px;
-  height: 38px;
-  background-color: var(--red-color);
-}
-
-.clock__hour, 
-.clock__minutes {
-  box-shadow: 0 0 6px hsla(0, 0%, 0%, .25);
+  width: 4px;
+  height: 42px;
+  background-color: var(--hand-hour);
   position: absolute;
   bottom: 50%;
-  transform-origin: bottom;
+  transform-origin: bottom center;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  z-index: 5;
+}
+
+.clock__minutes {
+  width: 3px;
+  height: 64px;
+  background-color: var(--hand-min);
+  position: absolute;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  z-index: 6;
+}
+
+.clock__seconds {
+  width: 1.5px;
+  height: 72px;
+  background-color: var(--hand-sec);
+  position: absolute;
+  bottom: 50%;
+  transform-origin: bottom center;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  z-index: 7;
+}
+
+/* Hands counter balance tail */
+.clock__seconds::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  width: 3.5px;
+  height: 14px;
+  background-color: var(--hand-sec);
+  border-radius: 2px;
+}
+
+/* Dial Markers */
+.clock__dial-markers {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.clock__tick {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform-origin: 50% 76px;
+  background-color: var(--border-color);
+}
+
+.clock-size-small .clock__tick { transform-origin: 50% 56px; }
+.clock-size-large .clock__tick { transform-origin: 50% 96px; }
+.clock-size-xlarge .clock__tick { transform-origin: 50% 116px; }
+
+.clock__tick--minute {
+  width: 1px;
+  height: 4px;
+  opacity: 0.4;
+}
+
+.clock__tick--hour {
+  width: 2px;
+  height: 8px;
+  opacity: 0.85;
+}
+
+.clock__tick--quarter {
+  width: 3px;
+  height: 10px;
+  background-color: var(--accent-color);
+  opacity: 1;
+}
+
+.clock__numeral {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* Right Digital Information Panel */
+.clock__info-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .clock__date {
   display: grid;
-  row-gap: .25rem;
-  border-bottom: 1px solid var(--text-color-light);
-  padding-bottom: .5rem;
-  margin-bottom: 1rem;
+  row-gap: 0.25rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
-.clock__day-week, 
+.clock__day-week {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.clock__date-full {
+  font-size: var(--h1-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.clock__text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--h1-size);
+  font-weight: 700;
+}
+
 .clock__text-ampm {
-  font-size: var(--small-font-size);
-  font-weight: 500;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-left: 0.4rem;
+  color: var(--accent-color);
 }
 
-.clock__month, 
-.clock__day, 
-.clock__year, 
-.clock__text-hour, 
-.clock__text-minutes {
-  font-size: var(--h2-font-size);
+.clock__timezone-tag {
+  font-size: var(--small-size);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.4rem;
+}
+
+/* Widget Modes */
+.clock.widget-minimal .clock__date { display: none; }
+.clock.widget-analog-only .clock__info-panel { display: none; }
+.clock.widget-digital-only .clock__circle { display: none; }
+
+/*=============== 2. WORLD CLOCK VIEW ===============*/
+.view-header {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.view-header__title {
+  font-size: var(--h2-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--border-color);
+  background: var(--case-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--border-color);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.primary-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--border-color);
+}
+
+.primary-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-color);
+}
+
+.world-clock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+.world-card {
+  background: var(--surface-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow: 3px 3px 0 var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.world-card--favorite {
+  border-color: var(--accent-color);
+  box-shadow: 3px 3px 0 var(--accent-color);
+}
+
+.world-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.world-card__city-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.world-card__city {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.world-card__fav-btn {
+  font-size: 1.15rem;
+  color: var(--accent-color);
+  min-height: 28px;
+  min-width: 28px;
+}
+
+.world-card__country {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+}
+
+.world-card__status {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--small-size);
+  font-weight: 600;
+  background: var(--surface-hover);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-pill);
+}
+
+.world-card__body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.world-card__mini-analog {
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--face-bg);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.world-card__mini-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.world-card__mini-hour {
+  width: 2px;
+  height: 14px;
+  background: var(--text-primary);
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 1px);
+  transform-origin: bottom center;
+}
+
+.world-card__mini-min {
+  width: 1.5px;
+  height: 20px;
+  background: var(--accent-color);
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 0.75px);
+  transform-origin: bottom center;
+}
+
+.world-card__mini-pin {
+  width: 4px;
+  height: 4px;
+  background: var(--text-primary);
+  border-radius: 50%;
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(50% - 2px);
+}
+
+.world-card__digital-time {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.world-card__date-offset {
+  display: flex;
+  gap: 0.5rem;
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+}
+
+.world-card__offset-tag {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.world-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  border-top: 1px solid var(--text-light);
+  padding-top: 0.5rem;
+}
+
+.world-card__rename-btn, .world-card__remove-btn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-height: 28px;
+  min-width: 44px;
+}
+
+.world-card__remove-btn:hover { color: hsl(2, 72%, 50%); }
+
+/*=============== 3. ALARM VIEW ===============*/
+.alarm-list-container {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.next-alarm-banner {
+  background: var(--surface-panel);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: var(--body-size);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 2px 2px 0 var(--border-color);
+}
+
+.badge--active {
+  color: var(--accent-color);
+}
+
+.alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.alarm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+  box-shadow: 2px 2px 0 var(--border-color);
+}
+
+.alarm-item--active .alarm-item__time {
+  color: var(--accent-color);
+}
+
+.alarm-item__time-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.alarm-item__time {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.alarm-item__label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.alarm-item__recurrence {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+}
+
+.alarm-item__right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.alarm-item__del-btn {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+}
+.alarm-item__del-btn:hover { color: hsl(2, 72%, 50%); }
+
+/* Retro Toggle Switch */
+.retro-toggle {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+}
+
+.retro-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.retro-toggle__slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--text-light);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  transition: var(--transition-fast);
+}
+
+.retro-toggle__slider::before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--case-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 50%;
+  transition: var(--transition-fast);
+}
+
+.retro-toggle input:checked + .retro-toggle__slider {
+  background-color: var(--accent-color);
+}
+
+.retro-toggle input:checked + .retro-toggle__slider::before {
+  transform: translateX(22px);
+  background-color: #fff;
+}
+
+/*=============== 4. STOPWATCH VIEW ===============*/
+.stopwatch-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+  max-width: 500px;
+}
+
+.stopwatch-display-card {
+  background: var(--case-bg);
+  border: 4px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 2rem 2.5rem;
+  box-shadow: var(--ext-shadow-1), var(--ext-shadow-2);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  width: 100%;
+}
+
+.stopwatch-ms {
+  font-size: 1.75rem;
+  color: var(--accent-color);
+  margin-left: 0.25rem;
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.control-btn {
+  flex: 1;
+  padding: 0.85rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--border-color);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: 2px 2px 0 var(--border-color);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.control-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--border-color);
+}
+
+.control-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-color);
+}
+
+.control-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.control-btn.btn--primary {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.control-btn.btn--pause {
+  background: hsl(40, 90%, 50%);
+  color: #000;
+}
+
+.lap-list-wrapper {
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: var(--surface-panel);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.lap-item--fastest {
+  border-color: hsl(140, 70%, 45%);
+  color: hsl(140, 80%, 35%);
+  font-weight: 700;
+}
+
+.lap-item--slowest {
+  border-color: hsl(2, 72%, 50%);
+  color: hsl(2, 72%, 50%);
+  font-weight: 700;
+}
+
+/*=============== 5. TIMER VIEW ===============*/
+.timer-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 500px;
+}
+
+.timer-ring-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-svg-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-ring-bg {
+  fill: none;
+  stroke: var(--text-light);
+  stroke-width: 8;
+  opacity: 0.3;
+}
+
+.timer-ring-progress {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 552.92;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.timer-time-center {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+.timer-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.timer-preset-btn, .timer-adjust-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  min-height: 36px;
+  min-width: 36px;
+}
+
+.timer-preset-btn:hover, .timer-adjust-btn:hover {
+  background: var(--surface-hover);
+}
+
+.timer-complete-pulse {
+  animation: alarmRing 0.4s infinite alternate;
+}
+
+@keyframes alarmRing {
+  from { transform: scale(1); filter: drop-shadow(0 0 0 rgba(214, 48, 49, 0)); }
+  to { transform: scale(1.03); filter: drop-shadow(0 0 15px rgba(214, 48, 49, 0.6)); }
+}
+
+/*=============== 6. POMODORO VIEW ===============*/
+.pomodoro-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 500px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-card);
+}
+
+.pomodoro-badge--focus {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.pomodoro-badge--short-break {
+  background: hsl(140, 70%, 45%);
+  color: #fff;
+}
+
+.pomodoro-badge--long-break {
+  background: hsl(200, 80%, 45%);
+  color: #fff;
+}
+
+.session-counter-text {
+  font-size: var(--small-size);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/*=============== SETTINGS DRAWER ===============*/
+.drawer-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--transition-smooth), visibility var(--transition-smooth);
+}
+
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 100%;
+  max-width: 440px;
+  background: var(--case-bg);
+  border-left: 4px solid var(--border-color);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.2);
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--transition-smooth);
+}
+
+.drawer--open {
+  visibility: visible;
+  opacity: 1;
+}
+
+.drawer--open .drawer {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.drawer-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.drawer-search-box {
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--border-color);
+  background: var(--face-bg);
+  color: var(--text-primary);
+}
+
+.settings-tab-nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 2px solid var(--border-color);
+  padding: 0.5rem 1rem;
+  gap: 0.35rem;
+  background: var(--surface-panel);
+}
+.settings-tab-nav::-webkit-scrollbar { display: none; }
+
+.settings-tab-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.settings-tab-btn.active {
+  background: var(--border-color);
+  color: var(--case-bg);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.settings-panel {
+  display: none;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.settings-panel.active {
+  display: flex;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.setting-label-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-label {
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
-/*=============== BREAKPOINTS ===============*/
-/* For small devices */
-@media screen and (max-width: 340px) {
-  .clock {
-    width: 176px;
-    height: 328px;
+.setting-desc {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+}
+
+.retro-select {
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--border-color);
+  background: var(--face-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.color-picker-input {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 50%;
+  cursor: pointer;
+  background: none;
+}
+
+.drawer-footer {
+  padding: 1rem 1.5rem;
+  border-top: 2px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/*=============== MODALS ===============*/
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+  padding: 1rem;
+}
+
+.modal-overlay.modal--open {
+  visibility: visible;
+  opacity: 1;
+}
+
+.modal-dialog {
+  background: var(--case-bg);
+  border: 3px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: 6px 6px 0 var(--border-color);
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.modal-close-btn {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.city-suggestions-list {
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.city-suggestion-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--face-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+}
+
+.city-suggestion-item:hover {
+  background: var(--surface-hover);
+}
+
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.shortcuts-table td {
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--border-color);
+  color: var(--case-bg);
+  border-radius: 4px;
+}
+
+/*=============== TOASTS ===============*/
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--border-color);
+  color: var(--case-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  padding: 0.65rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all var(--transition-fast);
+  pointer-events: auto;
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/*=============== RETRO VISUAL EFFECTS OVERLAY ===============*/
+.retro-fx-layer {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.retro-fx-layer.fx-scanlines {
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 4px;
+}
+
+.retro-fx-layer.fx-vignette {
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.4);
+}
+
+.retro-fx-layer.fx-crt {
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6);
+}
+
+.retro-fx-layer.fx-glow {
+  filter: drop-shadow(0 0 8px var(--accent-color));
+}
+
+/* Screensaver */
+.screensaver-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 180;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+}
+
+body.screensaver-active .screensaver-overlay.active {
+  display: flex;
+}
+
+body.screensaver-active .app-header, 
+body.screensaver-active .view-header,
+body.screensaver-active .controls-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body.a11y-reduced-motion * {
+  transition: none !important;
+  animation: none !important;
+}
+
+body.a11y-high-contrast {
+  --border-color: #000 !important;
+  --text-primary: #000 !important;
+  --bg-color: #fff !important;
+  --face-bg: #fff !important;
+  --case-bg: #fff !important;
+}
+
+body.a11y-large-text {
+  font-size: 1.15rem !important;
+}
+
+/*=============== RESPONSIVE BREAKPOINTS ===============*/
+/* Mobile stack (< 600px) */
+@media screen and (max-width: 600px) {
+  .app-header {
     flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .header-actions {
+    justify-content: space-between;
+  }
+
+  .clock {
+    flex-direction: column;
+    height: auto;
+    min-height: 380px;
+    border-radius: 4rem;
+    padding: 2rem 1.5rem;
     row-gap: 1.5rem;
     text-align: center;
-    padding-left: .8rem;
+    box-shadow: 4px 4px 0 var(--border-color);
+  }
+
+  .clock__info-panel {
+    align-items: center;
+  }
+
+  .clock__date-full, .clock__text {
+    font-size: 1.85rem;
+  }
+
+  .stopwatch-display-card {
+    font-size: 2.2rem;
+    padding: 1.5rem;
   }
 }
 
-/* For medium devices */
-@media screen and (min-width: 450px) {
+/* Tablet / Medium (601px - 1023px) */
+@media screen and (min-width: 601px) and (max-width: 1023px) {
   .clock {
-    width: 380px;
-    height: 190px;
+    max-width: 540px;
+    height: 240px;
     column-gap: 2rem;
+    padding: 1.25rem 2rem;
   }
-}
-
-/* For large devices */
-@media screen and (min-width: 1024px) {
-  .clock {
-    width: 602px;
-    height: 306px;
-    border: 4px solid var(--black-color);
-    box-shadow: 15px 15px 0 hsl(0, 0%, 65%), 
-                30px 30px 0 hsl(75, 4%, 18%), 
-                inset 16px 16px 0 hsl(0, 0%, 75%), 
-                inset 18px 18px 0 hsl(75, 4%, 65%);
-    column-gap: 3rem;
-  }
+  
   .clock__circle {
-    width: 170px;
-    height: 170px;
-    border: 4px solid var(--black-color);
+    width: 140px;
+    height: 140px;
   }
-  .clock__rounder {
-    width: 8px;
-    height: 8px;
-  }
-  .clock__minutes {
-    width: 3px;
-    height: 62px;
-  }
-  .clock__hour {
-    width: 3px;
-    height: 40px;
-  }
-  .clock__date {
-    margin-bottom: 1.5rem;
-  }
-  .clock__day-week, 
-  .clock__text-ampm {
-    font-size: var(--h2-font-size);
-  }
-  .clock__month, 
-  .clock__day, 
-  .clock__year, 
-  .clock__text-hour, 
-  .clock__text-minutes {
-    font-size: var(--h1-font-size);
+
+  .clock__date-full, .clock__text {
+    font-size: 1.95rem;
   }
 }

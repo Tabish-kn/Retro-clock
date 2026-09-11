@@ -1,82 +1,76 @@
-const hour=document.getElementById("clock-hour");
-const minute=document.getElementById("clock-minutes");
-const second=document.getElementById("clock-seconds");
+/**
+ * Main Application Orchestrator for Retro Clock
+ */
+import { state } from './state.js';
+import { audioSystem } from './audio.js';
+import { RetroClockEngine } from './clock.js';
+import { WorldClockManager } from './world-clock.js';
+import { AlarmManager } from './alarm.js';
+import { StopwatchManager } from './stopwatch.js';
+import { TimerManager } from './timer.js';
+import { PomodoroManager } from './pomodoro.js';
+import { RetroEffectsManager } from './effects.js';
+import { ScreensaverManager } from './screensaver.js';
+import { UIManager } from './ui.js';
 
-const dayWeek=document.getElementById("date-day-week");
-const month=document.getElementById("date-month");
-const day=document.getElementById("date-day");
-const year=document.getElementById("date-year");
+class RetroClockApp {
+  constructor() {
+    this.state = state;
+    this.audio = audioSystem;
+    this.clock = null;
+    this.worldClock = null;
+    this.alarm = null;
+    this.stopwatch = null;
+    this.timer = null;
+    this.pomodoro = null;
+    this.effects = null;
+    this.screensaver = null;
+    this.ui = null;
+  }
 
-const txtHour=document.getElementById("text-hour");
-const txtMinute=document.getElementById("text-minutes");
-const txtSecond=document.getElementById("text-seconds");
-const txtAmPm=document.getElementById("text-ampm");
+  init() {
+    // 1. Initialize Visual Effects & Themes First
+    this.effects = new RetroEffectsManager();
 
-const days=[
-"Sunday",
-"Monday",
-"Tuesday",
-"Wednesday",
-"Thursday",
-"Friday",
-"Saturday"
-];
+    // 2. Initialize Core Clock Engine
+    this.clock = new RetroClockEngine();
 
-const months=[
-"Jan",
-"Feb",
-"Mar",
-"Apr",
-"May",
-"Jun",
-"Jul",
-"Aug",
-"Sep",
-"Oct",
-"Nov",
-"Dec"
-];
+    // 3. Initialize Utility Modules
+    this.worldClock = new WorldClockManager();
+    this.alarm = new AlarmManager();
+    this.stopwatch = new StopwatchManager();
+    this.timer = new TimerManager();
+    this.pomodoro = new PomodoroManager();
 
-function updateClock(){
+    // 4. Initialize Screensaver & Wake Lock
+    this.screensaver = new ScreensaverManager();
 
-const date=new Date();
+    // 5. Initialize UI Coordinator
+    this.ui = new UIManager(this);
 
-let h=date.getHours();
-let m=date.getMinutes();
-let s=date.getSeconds();
+    // 6. Register PWA Service Worker
+    this.registerServiceWorker();
 
-const analogHour=(h%12)*30+m*0.5;
-const analogMinute=m*6+s*0.1;
-const analogSecond=s*6;
+    console.log('⏰ Retro Clock v2.0 initialized successfully.');
+  }
 
-hour.style.transform=`rotate(${analogHour}deg)`;
-minute.style.transform=`rotate(${analogMinute}deg)`;
-second.style.transform=`rotate(${analogSecond}deg)`;
-
-dayWeek.innerHTML=days[date.getDay()];
-month.innerHTML=months[date.getMonth()];
-day.innerHTML=date.getDate()+",";
-year.innerHTML=date.getFullYear();
-
-let ampm="AM";
-
-if(h>=12){
-ampm="PM";
+  registerServiceWorker() {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => {
+            console.log('ServiceWorker registered with scope:', reg.scope);
+          })
+          .catch((err) => {
+            console.info('ServiceWorker registration skipped/failed:', err);
+          });
+      });
+    }
+  }
 }
 
-let displayHour=h%12;
-
-if(displayHour===0){
-displayHour=12;
-}
-
-txtHour.innerHTML=String(displayHour).padStart(2,"0");
-txtMinute.innerHTML=String(m).padStart(2,"0");
-txtSecond.innerHTML=String(s).padStart(2,"0");
-txtAmPm.innerHTML=ampm;
-
-}
-
-updateClock();
-
-setInterval(updateClock,1000);
+// Bootstrap on DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+  window.retroApp = new RetroClockApp();
+  window.retroApp.init();
+});

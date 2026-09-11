@@ -1,73 +1,734 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<link rel="stylesheet" href="assets/css/styles.css">
-
-<title>Retro Analog Clock</title>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Retro Clock — Classic Analog Clock & Time Tools</title>
+  <meta name="description" content="A beautiful retro-inspired clock with world clocks, alarms, stopwatch, countdown timer and Pomodoro focus timer.">
+  <meta name="theme-color" content="#2c2e26">
+  
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Retro Clock — Classic Analog Clock & Time Tools">
+  <meta property="og:description" content="A beautiful retro-inspired clock with world clocks, alarms, stopwatch, countdown timer and Pomodoro focus timer.">
+  <meta property="og:image" content="assets/icons/icon-512.svg">
+  
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body>
+<body class="theme-classic-cream">
 
-<div class="container">
+  <!-- Retro Screen FX Layer -->
+  <div class="retro-fx-layer" id="retro-fx-layer" aria-hidden="true"></div>
 
-<div class="clock">
+  <!-- Screensaver Overlay -->
+  <div class="screensaver-overlay" id="screensaver-overlay" aria-hidden="true"></div>
 
-<div class="clock__circle">
+  <div class="app-wrapper">
+    
+    <!-- Top Navigation & Actions -->
+    <header class="app-header">
+      <div class="app-brand">
+        <svg class="app-brand__icon" viewBox="0 0 128 128" fill="none" stroke="currentColor">
+          <rect x="12" y="28" width="104" height="72" rx="36" stroke-width="8"/>
+          <circle cx="48" cy="64" r="22" stroke-width="6"/>
+          <line x1="48" y1="64" x2="48" y2="50" stroke-width="5" stroke-linecap="round"/>
+          <line x1="48" y1="64" x2="60" y2="64" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span>Retro Clock</span>
+      </div>
 
-<div class="clock__rounder"></div>
+      <!-- Navigation Tabs -->
+      <nav class="nav-dock" role="tablist" aria-label="Clock views">
+        <button class="nav-tab-btn nav-tab-btn--active" data-view="clock" role="tab" aria-selected="true" id="tab-clock">
+          <span>🕒</span><span>Clock</span>
+        </button>
+        <button class="nav-tab-btn" data-view="world" role="tab" aria-selected="false" id="tab-world">
+          <span>🌍</span><span>World</span>
+        </button>
+        <button class="nav-tab-btn" data-view="alarm" role="tab" aria-selected="false" id="tab-alarm">
+          <span>⏰</span><span>Alarm</span>
+        </button>
+        <button class="nav-tab-btn" data-view="stopwatch" role="tab" aria-selected="false" id="tab-stopwatch">
+          <span>⏱️</span><span>Stopwatch</span>
+        </button>
+        <button class="nav-tab-btn" data-view="timer" role="tab" aria-selected="false" id="tab-timer">
+          <span>⏳</span><span>Timer</span>
+        </button>
+        <button class="nav-tab-btn" data-view="pomodoro" role="tab" aria-selected="false" id="tab-pomodoro">
+          <span>🎯</span><span>Focus</span>
+        </button>
+      </nav>
 
-<div class="clock__hour" id="clock-hour"></div>
+      <!-- Action Buttons -->
+      <div class="header-actions">
+        <button class="icon-btn" id="shortcuts-open-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">⌨️</button>
+        <button class="icon-btn" id="fullscreen-toggle-btn" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
+        <button class="icon-btn" id="settings-open-btn" title="Settings" aria-label="Open settings">⚙️</button>
+      </div>
+    </header>
 
-<div class="clock__minutes" id="clock-minutes"></div>
+    <!-- Main View Section Container -->
+    <main class="main-view-container">
 
-<div class="clock__seconds" id="clock-seconds"></div>
+      <!-- 1. CORE RETRO CLOCK VIEW -->
+      <section class="view-section view-section--active" id="view-clock" role="tabpanel" aria-labelledby="tab-clock">
+        <div class="clock-view-wrapper">
+          
+          <div class="clock case-classic-plastic clock-size-medium" id="main-retro-clock">
+            <!-- Analog Dial -->
+            <div class="clock__circle" id="clock-circle" aria-hidden="true">
+              <div class="clock__dial-markers" id="clock-dial-markers"></div>
+              <div class="clock__rounder"></div>
+              <div class="clock__hour" id="clock-hour"></div>
+              <div class="clock__minutes" id="clock-minutes"></div>
+              <div class="clock__seconds" id="clock-seconds"></div>
+            </div>
 
-</div>
+            <!-- Digital & Date Info Panel -->
+            <div class="clock__info-panel">
+              <div class="clock__date">
+                <span class="clock__day-week" id="date-day-week">--</span>
+                <span class="clock__date-full" id="date-full">-- --, ----</span>
+              </div>
 
-<div>
+              <div class="clock__text" aria-live="off">
+                <span id="text-hour">--</span>
+                <span>:</span>
+                <span id="text-minutes">--</span>
+                <span id="text-second-sep">:</span>
+                <span id="text-seconds">--</span>
+                <span class="clock__text-ampm" id="text-ampm"></span>
+              </div>
 
-<div class="clock__date">
+              <div class="clock__timezone-tag" id="clock-timezone-badge">Local</div>
+            </div>
+          </div>
 
-<span id="date-day-week"></span>
+          <!-- Display Mode Widget Switcher -->
+          <div class="timer-presets-row" style="margin-top: 1rem;">
+            <button class="timer-preset-btn widget-mode-btn active" data-mode="full">Full Desk</button>
+            <button class="timer-preset-btn widget-mode-btn" data-mode="minimal">Minimal</button>
+            <button class="timer-preset-btn widget-mode-btn" data-mode="analog-only">Analog Only</button>
+            <button class="timer-preset-btn widget-mode-btn" data-mode="digital-only">Digital Only</button>
+          </div>
 
-<div>
+        </div>
+      </section>
 
-<span id="date-month"></span>
+      <!-- 2. WORLD CLOCK VIEW -->
+      <section class="view-section" id="view-world" role="tabpanel" aria-labelledby="tab-world">
+        <div class="view-header">
+          <h2 class="view-header__title">World Clocks</h2>
+          <button class="primary-btn" id="add-city-btn">+ Add City</button>
+        </div>
+        
+        <div class="world-clock-grid" id="world-clock-grid"></div>
+        <div id="world-clock-empty" style="display: none; text-align: center; padding: 3rem 1rem;">
+          <p style="color: var(--text-secondary);">No world clocks added yet. Click "+ Add City" to begin.</p>
+        </div>
+      </section>
 
-<span id="date-day"></span>
+      <!-- 3. ALARM VIEW -->
+      <section class="view-section" id="view-alarm" role="tabpanel" aria-labelledby="tab-alarm">
+        <div class="view-header">
+          <h2 class="view-header__title">Alarms</h2>
+          <button class="primary-btn" id="add-alarm-btn">+ Add Alarm</button>
+        </div>
 
-<span id="date-year"></span>
+        <div class="alarm-list-container">
+          <div class="next-alarm-banner">
+            <span>Next Alarm:</span>
+            <span id="next-alarm-badge">No alarms active</span>
+          </div>
 
-</div>
+          <div class="alarm-list" id="alarm-list"></div>
+          <div id="alarm-empty" style="display: none; text-align: center; padding: 2rem 1rem;">
+            <p style="color: var(--text-secondary);">No alarms configured yet.</p>
+          </div>
+        </div>
+      </section>
 
-</div>
+      <!-- 4. STOPWATCH VIEW -->
+      <section class="view-section" id="view-stopwatch" role="tabpanel" aria-labelledby="tab-stopwatch">
+        <div class="stopwatch-wrapper">
+          <div class="stopwatch-display-card">
+            <span id="stopwatch-hours">00</span>:
+            <span id="stopwatch-minutes">00</span>:
+            <span id="stopwatch-seconds">00</span>
+            <span class="stopwatch-ms" id="stopwatch-ms">.00</span>
+          </div>
 
-<div class="clock__text">
+          <div class="controls-row">
+            <button class="control-btn btn--primary" id="stopwatch-start-btn">Start</button>
+            <button class="control-btn" id="stopwatch-lap-btn" disabled>Lap</button>
+            <button class="control-btn" id="stopwatch-reset-btn" disabled>Reset</button>
+          </div>
 
-<span id="text-hour"></span>
+          <div class="lap-list-wrapper" id="stopwatch-laps"></div>
+        </div>
+      </section>
 
-<span>:</span>
+      <!-- 5. COUNTDOWN TIMER VIEW -->
+      <section class="view-section" id="view-timer" role="tabpanel" aria-labelledby="tab-timer">
+        <div class="timer-wrapper" id="timer-container">
+          <div class="timer-ring-container">
+            <svg class="timer-svg-ring" viewBox="0 0 200 200">
+              <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+              <circle class="timer-ring-progress" id="timer-progress-circle" cx="100" cy="100" r="88"/>
+            </svg>
+            <div class="timer-time-center">
+              <span id="timer-display-hours" style="display: none;">00:</span>
+              <span id="timer-display-minutes">05</span>:
+              <span id="timer-display-seconds">00</span>
+            </div>
+          </div>
 
-<span id="text-minutes"></span>
+          <!-- Quick Presets -->
+          <div class="timer-presets-row">
+            <button class="timer-preset-btn" data-mins="1">1m</button>
+            <button class="timer-preset-btn" data-mins="5">5m</button>
+            <button class="timer-preset-btn" data-mins="10">10m</button>
+            <button class="timer-preset-btn" data-mins="15">15m</button>
+            <button class="timer-preset-btn" data-mins="25">25m</button>
+            <button class="timer-preset-btn" data-mins="30">30m</button>
+            <button class="timer-preset-btn" data-mins="45">45m</button>
+            <button class="timer-preset-btn" data-mins="60">60m</button>
+          </div>
 
-<span>:</span>
+          <!-- Quick Adjustments -->
+          <div class="timer-presets-row">
+            <button class="timer-adjust-btn" data-seconds="60">+1m</button>
+            <button class="timer-adjust-btn" data-seconds="300">+5m</button>
+            <button class="timer-adjust-btn" data-seconds="-60">-1m</button>
+          </div>
 
-<span id="text-seconds"></span>
+          <div class="controls-row">
+            <button class="control-btn btn--primary" id="timer-start-btn">Start</button>
+            <button class="control-btn" id="timer-reset-btn">Reset</button>
+          </div>
+        </div>
+      </section>
 
-<span id="text-ampm"></span>
+      <!-- 6. POMODORO FOCUS VIEW -->
+      <section class="view-section" id="view-pomodoro" role="tabpanel" aria-labelledby="tab-pomodoro">
+        <div class="pomodoro-wrapper">
+          <div class="badge pomodoro-badge--focus" id="pomodoro-phase-badge">Focus</div>
+          <div class="session-counter-text" id="pomodoro-session-counter">Session 1 of 4</div>
 
-</div>
+          <div class="timer-ring-container">
+            <svg class="timer-svg-ring" viewBox="0 0 200 200">
+              <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+              <circle class="timer-ring-progress" id="pomodoro-progress-circle" cx="100" cy="100" r="88"/>
+            </svg>
+            <div class="timer-time-center">
+              <span id="pomodoro-display-minutes">25</span>:
+              <span id="pomodoro-display-seconds">00</span>
+            </div>
+          </div>
 
-</div>
+          <!-- Pomodoro Presets -->
+          <div class="timer-presets-row">
+            <button class="timer-preset-btn pomodoro-preset-btn active" data-work="25" data-short="5" data-long="15">Classic 25/5</button>
+            <button class="timer-preset-btn pomodoro-preset-btn" data-work="50" data-short="10" data-long="20">Extended 50/10</button>
+            <button class="timer-preset-btn pomodoro-preset-btn" data-work="90" data-short="20" data-long="30">Deep 90/20</button>
+          </div>
 
-</div>
+          <div class="controls-row">
+            <button class="control-btn btn--primary" id="pomodoro-start-btn">Start</button>
+            <button class="control-btn" id="pomodoro-skip-btn">Skip</button>
+            <button class="control-btn" id="pomodoro-reset-btn">Reset</button>
+          </div>
+        </div>
+      </section>
 
-</div>
+    </main>
 
-<script src="assets/js/main.js"></script>
+  </div>
 
+  <!--=============== SETTINGS DRAWER ===============-->
+  <div class="drawer-backdrop" id="settings-drawer" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-label="Settings panel">
+      
+      <div class="drawer-header">
+        <h2 class="drawer-title">Clock Settings</h2>
+        <button class="icon-btn" id="settings-close-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="drawer-search-box">
+        <input type="text" class="search-input" id="settings-search-input" placeholder="Search settings (theme, sound, clock...)">
+      </div>
+
+      <!-- Settings Tab Pills -->
+      <div class="settings-tab-nav">
+        <button class="settings-tab-btn active" data-panel="general">General</button>
+        <button class="settings-tab-btn" data-panel="clock">Clock</button>
+        <button class="settings-tab-btn" data-panel="appearance">Appearance</button>
+        <button class="settings-tab-btn" data-panel="sounds">Sounds</button>
+        <button class="settings-tab-btn" data-panel="behavior">Behavior</button>
+        <button class="settings-tab-btn" data-panel="a11y">Accessibility</button>
+      </div>
+
+      <div class="drawer-body">
+
+        <!-- Panel: General -->
+        <div class="settings-panel active" id="settings-panel-general">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">12-Hour Format</span>
+              <span class="setting-desc">Use AM/PM notation</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-12hour">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Show Seconds</span>
+              <span class="setting-desc">Display live second hand & numbers</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-show-seconds">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Leading Zero</span>
+              <span class="setting-desc">e.g. 09:05 vs 9:05</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-leading-zero">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Date Format</span>
+            </div>
+            <select class="retro-select" id="set-date-format">
+              <option value="MMM DD, YYYY">Sep 11, 2026</option>
+              <option value="DD MMM YYYY">11 Sep 2026</option>
+              <option value="MM/DD/YYYY">09/11/2026</option>
+              <option value="DD/MM/YYYY">11/09/2026</option>
+              <option value="YYYY-MM-DD">2026-09-11</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Weekday Display</span>
+            </div>
+            <select class="retro-select" id="set-weekday-format">
+              <option value="full">Full (Friday)</option>
+              <option value="short">Short (Fri)</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Main Timezone</span>
+            </div>
+            <select class="retro-select" id="set-timezone">
+              <option value="local">Local System Time</option>
+              <option value="UTC">UTC / GMT</option>
+              <option value="America/New_York">New York (EDT/EST)</option>
+              <option value="Europe/London">London (BST/GMT)</option>
+              <option value="Europe/Paris">Paris (CEST/CET)</option>
+              <option value="Asia/Tokyo">Tokyo (JST)</option>
+              <option value="Asia/Kolkata">Mumbai / Kolkata (IST)</option>
+              <option value="Asia/Dubai">Dubai (GST)</option>
+              <option value="Australia/Sydney">Sydney (AEST)</option>
+              <option value="America/Los_Angeles">Los Angeles (PDT/PST)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panel: Clock Dial -->
+        <div class="settings-panel" id="settings-panel-clock">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Clock Face Style</span>
+            </div>
+            <select class="retro-select" id="set-clock-style">
+              <option value="retro">Retro Dial</option>
+              <option value="classic">Classic</option>
+              <option value="roman">Roman Numerals (I-XII)</option>
+              <option value="arabic">Arabic Numerals (1-12)</option>
+              <option value="minimal">Minimal</option>
+              <option value="none">No Markers</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Marker Density</span>
+            </div>
+            <select class="retro-select" id="set-marker-type">
+              <option value="all">Full Minute Ticks</option>
+              <option value="hours">Hour Marks Only</option>
+              <option value="quarters">12 / 3 / 6 / 9 Only</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Show Dial Numerals</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-show-numerals">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Smooth Second Hand</span>
+              <span class="setting-desc">Continuous sweep vs mechanical step</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-smooth-seconds">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Clock Scale</span>
+            </div>
+            <select class="retro-select" id="set-clock-size">
+              <option value="small">Small</option>
+              <option value="medium">Medium (Default)</option>
+              <option value="large">Large</option>
+              <option value="xlarge">Extra Large</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panel: Appearance -->
+        <div class="settings-panel" id="settings-panel-appearance">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Built-in Theme</span>
+            </div>
+            <select class="retro-select" id="set-theme">
+              <option value="classic-cream">1. Classic Cream</option>
+              <option value="midnight">2. Midnight</option>
+              <option value="orange-retro">3. Orange Retro</option>
+              <option value="green-terminal">4. Green Terminal</option>
+              <option value="blue-vintage">5. Blue Vintage</option>
+              <option value="red-alert">6. Red Alert</option>
+              <option value="monochrome">7. Monochrome</option>
+              <option value="warm-beige">8. Warm Beige</option>
+              <option value="cyber-retro">9. Cyber Retro</option>
+              <option value="sunset">10. Sunset</option>
+              <option value="custom">★ Custom Theme</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">3D Case Style</span>
+            </div>
+            <select class="retro-select" id="set-case-style">
+              <option value="classic-plastic">Classic Plastic (Extruded)</option>
+              <option value="brushed-metal">Brushed Metal</option>
+              <option value="cream-retro">Cream Bakelite</option>
+              <option value="dark-retro">Dark Retro Studio</option>
+              <option value="glass">Glass Neumorphic</option>
+              <option value="minimal-flat">Minimal Flat</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Color Mode</span>
+            </div>
+            <select class="retro-select" id="set-color-mode">
+              <option value="system">Follow System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="auto">Auto (Day/Night)</option>
+            </select>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem;">
+            <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Retro Screen FX</h4>
+            <div class="setting-row">
+              <span class="setting-label">CRT Screen Effect</span>
+              <label class="retro-toggle"><input type="checkbox" id="fx-toggle-crt"><span class="retro-toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Scanlines</span>
+              <label class="retro-toggle"><input type="checkbox" id="fx-toggle-scanlines"><span class="retro-toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Phosphor Glow</span>
+              <label class="retro-toggle"><input type="checkbox" id="fx-toggle-glow"><span class="retro-toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Vignette</span>
+              <label class="retro-toggle"><input type="checkbox" id="fx-toggle-vignette"><span class="retro-toggle__slider"></span></label>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem;">
+            <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Custom Theme Palette</h4>
+            <div class="setting-row">
+              <span class="setting-label">Background Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-bg">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Case Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-case">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Clock Face Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-face">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Primary Text</span>
+              <input type="color" class="color-picker-input" id="custom-color-text-pri">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Hand Colors (Hour/Min)</span>
+              <input type="color" class="color-picker-input" id="custom-color-hand-hour">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Second Hand Color</span>
+              <input type="color" class="color-picker-input" id="custom-color-hand-sec">
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Sounds -->
+        <div class="settings-panel" id="settings-panel-sounds">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Master Audio</span>
+              <span class="setting-desc">Enable all audio synthesis</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-master">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Mechanical Tick Sound</span>
+              <span class="setting-desc">Subtle retro clock ticking</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-tick">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Hourly Chime</span>
+              <span class="setting-desc">Warm grandfather clock chime on the hour</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-hourly">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Alarm Synth Sound</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-alarm">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Timer Completion Chime</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-timer">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Panel: Behavior -->
+        <div class="settings-panel" id="settings-panel-behavior">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Keep Screen Awake</span>
+              <span class="setting-desc">Prevent screen dimming (Wake Lock)</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="set-keep-awake">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Screensaver Idle Timeout</span>
+            </div>
+            <select class="retro-select" id="set-screensaver-timeout">
+              <option value="30">30 seconds</option>
+              <option value="60">1 minute</option>
+              <option value="300">5 minutes</option>
+              <option value="600">10 minutes</option>
+              <option value="0">Never</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panel: Accessibility -->
+        <div class="settings-panel" id="settings-panel-a11y">
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">High Contrast Mode</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="a11y-toggle-contrast">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Reduced Motion</span>
+              <span class="setting-desc">Disable transitions and smooth hand sweeps</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="a11y-toggle-motion">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Large Digital Text</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="a11y-toggle-largetext">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Drawer Actions Footer -->
+      <div class="drawer-footer">
+        <button class="primary-btn" id="share-config-btn" title="Copy share link">🔗 Share</button>
+        <button class="primary-btn" id="export-settings-btn" title="Export settings JSON">Export</button>
+        <label class="primary-btn" style="cursor: pointer;" title="Import settings JSON">
+          Import
+          <input type="file" id="import-settings-file" accept=".json" style="display: none;">
+        </label>
+        <button class="primary-btn" id="reset-settings-btn" style="color: hsl(2, 72%, 50%);">Reset</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!--=============== MODALS ===============-->
+  <!-- 1. Add City Modal -->
+  <div class="modal-overlay" id="add-city-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-label="Add World City">
+      <div class="modal-header">
+        <h3 class="modal-title">Add World City</h3>
+        <button class="icon-btn modal-close-btn" id="add-city-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <div>
+        <input type="text" class="search-input" id="city-search-input" placeholder="Type city or country name...">
+        <div class="city-suggestions-list" id="city-suggestions-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add Alarm Modal -->
+  <div class="modal-overlay" id="add-alarm-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-label="Set New Alarm">
+      <div class="modal-header">
+        <h3 class="modal-title">New Alarm</h3>
+        <button class="icon-btn modal-close-btn" id="add-alarm-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <form id="alarm-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem;">Time (24h)</label>
+          <input type="time" id="alarm-form-time" class="search-input" required value="07:00">
+        </div>
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem;">Alarm Label</label>
+          <input type="text" id="alarm-form-label" class="search-input" placeholder="Morning Alarm">
+        </div>
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Repeat Days</label>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="1" checked> Mon</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="2" checked> Tue</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="3" checked> Wed</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="4" checked> Thu</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="5" checked> Fri</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="6"> Sat</label>
+            <label style="font-size: 0.8rem;"><input type="checkbox" name="alarm-days" value="0"> Sun</label>
+          </div>
+        </div>
+        <button type="submit" class="primary-btn" style="margin-top: 0.5rem;">Save Alarm</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Ringing Alarm Modal -->
+  <div class="modal-overlay" id="alarm-ringing-modal" aria-hidden="true" style="z-index: 250;">
+    <div class="modal-dialog timer-complete-pulse" style="text-align: center; max-width: 380px;">
+      <h3 style="font-size: 2rem;">⏰ ALARM</h3>
+      <p id="alarm-ringing-title" style="font-size: 1.25rem; font-weight: 600; color: var(--accent-color);">Wake Up</p>
+      <div class="controls-row" style="margin-top: 1.5rem;">
+        <button class="control-btn" id="alarm-snooze-btn">Snooze (5m)</button>
+        <button class="control-btn btn--primary" id="alarm-stop-btn">Stop Alarm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Keyboard Shortcuts Modal -->
+  <div class="modal-overlay" id="shortcuts-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-label="Keyboard Shortcuts">
+      <div class="modal-header">
+        <h3 class="modal-title">Keyboard Shortcuts</h3>
+        <button class="icon-btn modal-close-btn" id="shortcuts-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <table class="shortcuts-table">
+        <tr><td><kbd>C</kbd></td><td>Switch to Main Clock view</td></tr>
+        <tr><td><kbd>W</kbd></td><td>Switch to World Clock view</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Switch to Alarm view</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Switch to Stopwatch view</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Switch to Countdown Timer view</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Switch to Pomodoro Focus view</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Start / Pause active timer or stopwatch</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Toggle Fullscreen Mode</td></tr>
+        <tr><td><kbd>D</kbd></td><td>Toggle Midnight / Light Theme</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close drawers / exit fullscreen</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Main JavaScript Module -->
+  <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>
