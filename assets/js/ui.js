@@ -2,7 +2,7 @@
  * UI Controller: Navigation, Modals, Drawer, Command Palette, Toasts, PWA Install & Shortcuts
  */
 import { state } from './state.js';
-import { POPULAR_TIMEZONES } from './world-clock.js';
+import { POPULAR_TIMEZONES, getAllSearchableTimezones } from './world-clock.js';
 
 export class UIManager {
   constructor(appContext) {
@@ -32,7 +32,6 @@ export class UIManager {
     this.cmdPaletteList = document.getElementById('cmd-palette-list');
 
     // Nightstand Mode
-    this.nightstandOverlay = document.getElementById('nightstand-overlay');
     this.nightstandToggleBtn = document.getElementById('nightstand-toggle-btn');
     this.nightstandExitBtn = document.getElementById('nightstand-exit-btn');
 
@@ -110,6 +109,7 @@ export class UIManager {
     this.bindShortcuts();
     this.bindActionButtons();
     this.syncLayoutPreset();
+    state.on('layoutPreset', () => this.syncLayoutPreset());
     this.switchView(state.activeView || 'clock');
   }
 
@@ -151,18 +151,22 @@ export class UIManager {
   }
 
   setupPwaInstall() {
+    if (this.pwaInstallBtn) {
+      this.pwaInstallBtn.addEventListener('click', () => {
+        if (!this.deferredPrompt) return;
+        this.deferredPrompt.prompt();
+        this.deferredPrompt.userChoice.then(() => {
+          this.deferredPrompt = null;
+          this.pwaInstallBtn.style.display = 'none';
+        });
+      });
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       this.deferredPrompt = e;
       if (this.pwaInstallBtn) {
         this.pwaInstallBtn.style.display = 'inline-flex';
-        this.pwaInstallBtn.addEventListener('click', () => {
-          this.deferredPrompt.prompt();
-          this.deferredPrompt.userChoice.then(() => {
-            this.deferredPrompt = null;
-            this.pwaInstallBtn.style.display = 'none';
-          });
-        });
       }
     });
 
@@ -320,14 +324,24 @@ export class UIManager {
         const settingRows = document.querySelectorAll('.setting-row');
 
         if (!query) {
-          settingRows.forEach(r => r.style.display = '');
+          settingRows.forEach(r => { r.style.display = ''; });
+          const activeTab = document.querySelector('.settings-tab-btn.active');
+          const target = activeTab?.dataset.panel || 'general';
+          this.settingsPanels.forEach(p => {
+            p.style.display = '';
+            p.classList.toggle('active', p.id === `settings-panel-${target}`);
+          });
           return;
         }
 
-        settingRows.forEach(row => {
-          const text = row.textContent.toLowerCase();
-          const match = text.includes(query);
-          row.style.display = match ? 'flex' : 'none';
+        this.settingsPanels.forEach(panel => {
+          let hasMatch = false;
+          panel.querySelectorAll('.setting-row').forEach(row => {
+            const match = row.textContent.toLowerCase().includes(query);
+            row.style.display = match ? 'flex' : 'none';
+            if (match) hasMatch = true;
+          });
+          panel.style.display = hasMatch ? 'flex' : 'none';
         });
       });
     }
@@ -348,85 +362,89 @@ export class UIManager {
   }
 
   bindSettingsInputs() {
-    const bindVal = (id, statePath, isCheckbox = false) => {
+    this.settingBindings = [
+      // General
+      { id: 'set-12hour', path: 'is12Hour', isCheckbox: true },
+      { id: 'set-show-seconds', path: 'showSeconds', isCheckbox: true },
+      { id: 'set-leading-zero', path: 'leadingZero', isCheckbox: true },
+      { id: 'set-date-format', path: 'dateFormat' },
+      { id: 'set-weekday-format', path: 'weekdayFormat' },
+      { id: 'set-timezone', path: 'timezone' },
+      { id: 'set-layout-preset', path: 'layoutPreset' },
+      // Clock Face & Hands
+      { id: 'set-clock-style', path: 'clockStyle' },
+      { id: 'set-marker-type', path: 'markerType' },
+      { id: 'set-marker-thickness', path: 'markerThickness' },
+      { id: 'set-show-numerals', path: 'showNumerals', isCheckbox: true },
+      { id: 'set-smooth-seconds', path: 'smoothSeconds', isCheckbox: true },
+      { id: 'set-clock-size', path: 'clockSize' },
+      { id: 'set-hand-style', path: 'handStyle' },
+      { id: 'set-hand-thickness', path: 'handThickness' },
+      // Appearance & Themes
+      { id: 'set-theme', path: 'theme' },
+      { id: 'set-color-mode', path: 'colorMode' },
+      { id: 'set-case-style', path: 'caseStyle' },
+      // Custom Theme colors
+      { id: 'custom-color-bg', path: 'customTheme.bg' },
+      { id: 'custom-color-case', path: 'customTheme.caseBg' },
+      { id: 'custom-color-face', path: 'customTheme.faceBg' },
+      { id: 'custom-color-text-pri', path: 'customTheme.textPrimary' },
+      { id: 'custom-color-text-sec', path: 'customTheme.textSecondary' },
+      { id: 'custom-color-border', path: 'customTheme.border' },
+      { id: 'custom-color-hand-hour', path: 'customTheme.handHour' },
+      { id: 'custom-color-hand-min', path: 'customTheme.handMin' },
+      { id: 'custom-color-hand-sec', path: 'customTheme.handSec' },
+      { id: 'custom-color-accent', path: 'customTheme.accent' },
+      // Effects
+      { id: 'fx-toggle-crt', path: 'effects.crt', isCheckbox: true },
+      { id: 'fx-toggle-scanlines', path: 'effects.scanlines', isCheckbox: true },
+      { id: 'fx-toggle-grain', path: 'effects.grain', isCheckbox: true },
+      { id: 'fx-toggle-glow', path: 'effects.glow', isCheckbox: true },
+      { id: 'fx-toggle-vignette', path: 'effects.vignette', isCheckbox: true },
+      { id: 'fx-toggle-glass', path: 'effects.glass', isCheckbox: true },
+      // Sounds
+      { id: 'sound-toggle-master', path: 'sounds.master', isCheckbox: true },
+      { id: 'sound-toggle-tick', path: 'sounds.tick', isCheckbox: true },
+      { id: 'sound-toggle-hourly', path: 'sounds.hourlyChime', isCheckbox: true },
+      { id: 'sound-toggle-alarm', path: 'sounds.alarm', isCheckbox: true },
+      { id: 'sound-toggle-timer', path: 'sounds.timer', isCheckbox: true },
+      { id: 'sound-toggle-pomodoro', path: 'sounds.pomodoro', isCheckbox: true },
+      // Behavior
+      { id: 'set-screensaver-timeout', path: 'screensaverTimeout', isNumber: true },
+      { id: 'set-keep-awake', path: 'keepAwake', isCheckbox: true },
+      { id: 'set-timer-chaining', path: 'timerChaining', isCheckbox: true },
+      // Accessibility
+      { id: 'a11y-toggle-contrast', path: 'accessibility.highContrast', isCheckbox: true },
+      { id: 'a11y-toggle-motion', path: 'accessibility.reducedMotion', isCheckbox: true },
+      { id: 'a11y-toggle-largetext', path: 'accessibility.largeText', isCheckbox: true }
+    ];
+
+    this.syncSettingsInputs();
+
+    this.settingBindings.forEach(({ id, path, isCheckbox, isNumber }) => {
       const el = document.getElementById(id);
       if (!el) return;
+      el.addEventListener('change', () => {
+        let val = isCheckbox ? el.checked : el.value;
+        if (isNumber) val = parseInt(val, 10);
+        state.set(path, val);
+        if (path === 'layoutPreset') this.syncLayoutPreset();
+      });
+    });
+  }
 
-      const curVal = state.get(statePath);
+  syncSettingsInputs() {
+    if (!this.settingBindings) return;
+    this.settingBindings.forEach(({ id, path, isCheckbox }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const curVal = state.get(path);
       if (isCheckbox) {
         el.checked = Boolean(curVal);
       } else {
         el.value = curVal !== undefined ? curVal : '';
       }
-
-      el.addEventListener('change', () => {
-        const val = isCheckbox ? el.checked : el.value;
-        state.set(statePath, val);
-        if (statePath === 'layoutPreset') this.syncLayoutPreset();
-      });
-    };
-
-    // General
-    bindVal('set-12hour', 'is12Hour', true);
-    bindVal('set-show-seconds', 'showSeconds', true);
-    bindVal('set-leading-zero', 'leadingZero', true);
-    bindVal('set-date-format', 'dateFormat');
-    bindVal('set-weekday-format', 'weekdayFormat');
-    bindVal('set-timezone', 'timezone');
-    bindVal('set-layout-preset', 'layoutPreset');
-
-    // Clock Face & Hands
-    bindVal('set-clock-style', 'clockStyle');
-    bindVal('set-marker-type', 'markerType');
-    bindVal('set-marker-thickness', 'markerThickness');
-    bindVal('set-show-numerals', 'showNumerals', true);
-    bindVal('set-smooth-seconds', 'smoothSeconds', true);
-    bindVal('set-clock-size', 'clockSize');
-    bindVal('set-hand-style', 'handStyle');
-    bindVal('set-hand-thickness', 'handThickness');
-
-    // Appearance & Themes
-    bindVal('set-theme', 'theme');
-    bindVal('set-color-mode', 'colorMode');
-    bindVal('set-case-style', 'caseStyle');
-
-    // Custom Theme colors
-    bindVal('custom-color-bg', 'customTheme.bg');
-    bindVal('custom-color-case', 'customTheme.caseBg');
-    bindVal('custom-color-face', 'customTheme.faceBg');
-    bindVal('custom-color-text-pri', 'customTheme.textPrimary');
-    bindVal('custom-color-text-sec', 'customTheme.textSecondary');
-    bindVal('custom-color-border', 'customTheme.border');
-    bindVal('custom-color-hand-hour', 'customTheme.handHour');
-    bindVal('custom-color-hand-min', 'customTheme.handMin');
-    bindVal('custom-color-hand-sec', 'customTheme.handSec');
-    bindVal('custom-color-accent', 'customTheme.accent');
-
-    // Effects
-    bindVal('fx-toggle-crt', 'effects.crt', true);
-    bindVal('fx-toggle-scanlines', 'effects.scanlines', true);
-    bindVal('fx-toggle-grain', 'effects.grain', true);
-    bindVal('fx-toggle-glow', 'effects.glow', true);
-    bindVal('fx-toggle-vignette', 'effects.vignette', true);
-    bindVal('fx-toggle-glass', 'effects.glass', true);
-
-    // Sounds
-    bindVal('sound-toggle-master', 'sounds.master', true);
-    bindVal('sound-toggle-tick', 'sounds.tick', true);
-    bindVal('sound-toggle-hourly', 'sounds.hourlyChime', true);
-    bindVal('sound-toggle-alarm', 'sounds.alarm', true);
-    bindVal('sound-toggle-timer', 'sounds.timer', true);
-    bindVal('sound-toggle-pomodoro', 'sounds.pomodoro', true);
-    
-    // Behavior
-    bindVal('set-screensaver-timeout', 'screensaverTimeout');
-    bindVal('set-keep-awake', 'keepAwake', true);
-    bindVal('set-timer-chaining', 'timerChaining', true);
-
-    // Accessibility
-    bindVal('a11y-toggle-contrast', 'accessibility.highContrast', true);
-    bindVal('a11y-toggle-motion', 'accessibility.reducedMotion', true);
-    bindVal('a11y-toggle-largetext', 'accessibility.largeText', true);
+    });
   }
 
   bindModals() {
@@ -458,13 +476,16 @@ export class UIManager {
   bindCitySearch() {
     if (!this.addCitySearch || !this.citySuggestions) return;
 
+    const allTimezones = getAllSearchableTimezones();
+
     const renderSuggestions = (query = '') => {
       this.citySuggestions.innerHTML = '';
       const filter = query.toLowerCase().trim();
+      const sourceList = filter.length >= 2 ? allTimezones : POPULAR_TIMEZONES;
       
-      const matches = POPULAR_TIMEZONES.filter(item => {
-        return !filter || item.city.toLowerCase().includes(filter) || item.country.toLowerCase().includes(filter);
-      });
+      const matches = sourceList.filter(item => {
+        return !filter || item.city.toLowerCase().includes(filter) || item.country.toLowerCase().includes(filter) || item.timezone.toLowerCase().includes(filter);
+      }).slice(0, 30);
 
       if (matches.length === 0) {
         this.citySuggestions.innerHTML = '<div class="no-results">No matching cities found</div>';
@@ -483,8 +504,12 @@ export class UIManager {
         `;
         row.addEventListener('click', () => {
           if (this.app.worldClock) {
-            this.app.worldClock.addCity(item);
-            window.showToast(`Added ${item.city}`);
+            const added = this.app.worldClock.addCity(item);
+            if (added) {
+              window.showToast(`Added ${item.city}`);
+            } else {
+              window.showToast(`${item.city} is already in your World Clocks`);
+            }
           }
           this.addCityModal.classList.remove('modal--open');
           this.addCitySearch.value = '';
@@ -546,7 +571,7 @@ export class UIManager {
         if (confirm('Reset all settings to original retro defaults?')) {
           state.resetSettings();
           window.showToast('Settings reset to defaults');
-          this.bindSettingsInputs();
+          this.syncSettingsInputs();
         }
       });
     }
@@ -575,7 +600,7 @@ export class UIManager {
           const res = state.importJson(event.target.result);
           if (res.success) {
             window.showToast('Settings imported successfully!');
-            this.bindSettingsInputs();
+            this.syncSettingsInputs();
           } else {
             alert('Failed to import settings: ' + res.error);
           }
@@ -624,10 +649,6 @@ export class UIManager {
         return;
       }
 
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-
-      const key = e.key.toUpperCase();
-
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal--open').forEach(m => m.classList.remove('modal--open'));
         this.closeDrawer();
@@ -639,6 +660,10 @@ export class UIManager {
         }
         return;
       }
+
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      const key = e.key.toUpperCase();
 
       if (key === 'F') {
         e.preventDefault();

@@ -17,6 +17,7 @@ export class AlarmManager {
     this.checkInterval = null;
     this.activeRingingAlarm = null;
     this.snoozedAlarms = new Map(); // id -> timestamp
+    this.lastCheckedMinuteKey = '';
     this.dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     this.init();
@@ -33,6 +34,7 @@ export class AlarmManager {
       this.render();
       this.updateNextAlarmBadge();
     });
+    state.on('is12Hour', () => this.render());
 
     if (this.snoozeBtn) {
       this.snoozeBtn.addEventListener('click', () => this.snoozeActiveAlarm());
@@ -96,7 +98,6 @@ export class AlarmManager {
     const currentDay = now.getDay();
     const currentHour = now.getHours();
     const currentMin = now.getMinutes();
-    const currentSec = now.getSeconds();
 
     // Check snoozed alarms
     for (const [id, snoozeTime] of this.snoozedAlarms.entries()) {
@@ -107,9 +108,10 @@ export class AlarmManager {
       }
     }
 
-    if (currentSec !== 0) return; // Only trigger at minute boundary
-
     const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
+    const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${timeStr}`;
+    if (this.lastCheckedMinuteKey === minuteKey) return;
+    this.lastCheckedMinuteKey = minuteKey;
 
     state.alarms.forEach(alarm => {
       if (!alarm.enabled) return;
@@ -132,11 +134,12 @@ export class AlarmManager {
     audioSystem.startAlarmLoop();
 
     if (this.ringingTitle) {
-      this.ringingTitle.textContent = `${alarm.label || 'Alarm'} (${alarm.time})`;
+      this.ringingTitle.textContent = `${alarm.label || 'Alarm'} (${this.formatAlarmTime(alarm.time)})`;
     }
     if (this.ringingModal) {
       this.ringingModal.classList.add('modal--open');
       this.ringingModal.setAttribute('aria-hidden', 'false');
+      this.stopBtn?.focus();
     }
 
     // Optional Notification
@@ -245,21 +248,22 @@ export class AlarmManager {
     row.id = `alarm-item-${alarm.id}`;
 
     const daysText = this.formatDays(alarm.days);
+    const displayTime = this.formatAlarmTime(alarm.time);
 
     row.innerHTML = `
       <div class="alarm-item__left">
         <div class="alarm-item__time-row">
-          <span class="alarm-item__time">${alarm.time}</span>
+          <span class="alarm-item__time">${displayTime}</span>
           <span class="alarm-item__label">${this.escapeHtml(alarm.label || 'Alarm')}</span>
         </div>
         <div class="alarm-item__recurrence">${daysText}</div>
       </div>
       <div class="alarm-item__right">
         <label class="retro-toggle" title="Enable/Disable Alarm">
-          <input type="checkbox" ${alarm.enabled ? 'checked' : ''} class="alarm-item__toggle-input" aria-label="Toggle alarm for ${alarm.time}">
+          <input type="checkbox" ${alarm.enabled ? 'checked' : ''} class="alarm-item__toggle-input" aria-label="Toggle alarm for ${displayTime}">
           <span class="retro-toggle__slider"></span>
         </label>
-        <button class="alarm-item__del-btn" title="Delete Alarm" aria-label="Delete alarm for ${alarm.time}">✕</button>
+        <button class="alarm-item__del-btn" title="Delete Alarm" aria-label="Delete alarm for ${displayTime}">✕</button>
       </div>
     `;
 
@@ -274,6 +278,16 @@ export class AlarmManager {
     });
 
     return row;
+  }
+
+  formatAlarmTime(timeStr) {
+    if (!timeStr || !state.get('is12Hour')) return timeStr;
+    const [hStr, mStr] = timeStr.split(':');
+    let h = parseInt(hStr, 10);
+    if (isNaN(h)) return timeStr;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
   }
 
   formatDays(days) {

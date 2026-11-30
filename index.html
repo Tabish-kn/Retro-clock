@@ -130,6 +130,20 @@
           <h2 class="view-header__title">World Clocks</h2>
           <button class="primary-btn" id="add-city-btn">+ Add City</button>
         </div>
+
+        <!-- Timezone Meeting Planner / Time Scrubber -->
+        <div class="wc-scrubber-bar" id="wc-scrubber-bar">
+          <div class="wc-scrubber-header">
+            <span class="wc-scrubber-label">🕒 Meeting Time Scrubber</span>
+            <span class="wc-scrubber-readout" id="wc-scrubber-readout">Live (Now)</span>
+          </div>
+          <div class="wc-scrubber-controls">
+            <span class="wc-scrubber-bound">-12h</span>
+            <input type="range" id="wc-time-scrubber" min="-720" max="720" step="30" value="0" aria-label="Scrub world clock time offset in 30 minute steps">
+            <span class="wc-scrubber-bound">+12h</span>
+            <button class="quick-pill-btn" id="wc-scrubber-reset" type="button" disabled>Now</button>
+          </div>
+        </div>
         
         <div class="world-clock-grid" id="world-clock-grid"></div>
         <div id="world-clock-empty" style="display: none; text-align: center; padding: 3rem 1rem;">
@@ -192,6 +206,26 @@
             </div>
           </div>
 
+          <div class="timer-linear-track" aria-hidden="true">
+            <div class="timer-linear-fill" id="timer-progress-bar"></div>
+          </div>
+
+          <!-- Custom Duration Inputs -->
+          <div class="timer-custom-inputs" aria-label="Custom timer duration">
+            <label class="timer-input-group">
+              <input type="number" id="timer-hours" min="0" max="99" value="0" aria-label="Hours">
+              <span>hr</span>
+            </label>
+            <label class="timer-input-group">
+              <input type="number" id="timer-minutes" min="0" max="59" value="5" aria-label="Minutes">
+              <span>min</span>
+            </label>
+            <label class="timer-input-group">
+              <input type="number" id="timer-seconds" min="0" max="59" value="0" aria-label="Seconds">
+              <span>sec</span>
+            </label>
+          </div>
+
           <!-- Dynamic Presets Container -->
           <div class="timer-presets-row" id="timer-presets-container"></div>
 
@@ -227,6 +261,11 @@
             </div>
           </div>
 
+          <!-- Pomodoro Task Input -->
+          <div class="pomo-task-row">
+            <input type="text" id="pomodoro-task-input" class="search-input" placeholder="What are you focusing on? (optional)" maxlength="80" aria-label="Focus task label">
+          </div>
+
           <!-- Pomodoro Presets -->
           <div class="timer-presets-row">
             <button class="timer-preset-btn pomodoro-preset-btn active" data-work="25" data-short="5" data-long="15">Classic 25/5</button>
@@ -255,10 +294,18 @@
               <div class="pomo-stat-lbl">Focus Time</div>
             </div>
           </div>
+
+          <!-- Recent Session Log -->
+          <div class="pomo-history-section">
+            <h3 class="pomo-history-title">Recent Focus Sessions</h3>
+            <div class="pomo-history-list" id="pomodoro-history-list"></div>
+          </div>
         </div>
       </section>
 
     </main>
+
+    <button class="nightstand-exit-btn" id="nightstand-exit-btn" aria-label="Exit Nightstand Mode">Exit Nightstand (Esc)</button>
 
   </div>
 
@@ -551,6 +598,10 @@
               <span class="setting-label">Vignette</span>
               <label class="retro-toggle"><input type="checkbox" id="fx-toggle-vignette"><span class="retro-toggle__slider"></span></label>
             </div>
+            <div class="setting-row">
+              <span class="setting-label">Film Grain</span>
+              <label class="retro-toggle"><input type="checkbox" id="fx-toggle-grain"><span class="retro-toggle__slider"></span></label>
+            </div>
           </div>
 
           <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem;">
@@ -649,6 +700,16 @@
             </div>
             <label class="retro-toggle">
               <input type="checkbox" id="sound-toggle-timer">
+              <span class="retro-toggle__slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-block">
+              <span class="setting-label">Pomodoro Phase Bell</span>
+            </div>
+            <label class="retro-toggle">
+              <input type="checkbox" id="sound-toggle-pomodoro">
               <span class="retro-toggle__slider"></span>
             </label>
           </div>
@@ -776,6 +837,13 @@
         <div>
           <label style="font-weight: 600; font-size: 0.85rem;">Alarm Label</label>
           <input type="text" id="alarm-form-label" class="search-input" placeholder="Morning Alarm">
+        </div>
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem;">Alarm Sound</label>
+          <select id="alarm-form-sound" class="search-input">
+            <option value="retro-beep">Retro Dual-Tone Beep</option>
+            <option value="chime">Warm Chime</option>
+          </select>
         </div>
         <div>
           <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Repeat Days</label>

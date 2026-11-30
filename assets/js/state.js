@@ -138,16 +138,20 @@ export const DEFAULT_TIMER_PRESETS = [
 
 class StateManager {
   constructor() {
-    this.settings = { ...DEFAULT_SETTINGS };
-    this.worldClocks = [...DEFAULT_WORLD_CLOCKS];
-    this.alarms = [...DEFAULT_ALARMS];
-    this.timerPresets = [...DEFAULT_TIMER_PRESETS];
+    this.settings = this.clone(DEFAULT_SETTINGS);
+    this.worldClocks = this.clone(DEFAULT_WORLD_CLOCKS);
+    this.alarms = this.clone(DEFAULT_ALARMS);
+    this.timerPresets = this.clone(DEFAULT_TIMER_PRESETS);
     this.pomodoroHistory = []; // local-only session logs
     this.activeView = 'clock';
     this.listeners = new Map();
 
     this.loadFromStorage();
     this.readUrlParams();
+  }
+
+  clone(data) {
+    return JSON.parse(JSON.stringify(data));
   }
 
   loadFromStorage() {
@@ -238,17 +242,21 @@ class StateManager {
     this.saveToStorage();
     if (emit) {
       this.emit(path, value);
+      if (keys.length > 1) {
+        this.emit(keys[0], this.settings[keys[0]]);
+      }
       this.emit('change', { path, value, settings: this.settings });
     }
   }
 
   // Pomodoro History Management
-  addPomodoroRecord(type, durationMinutes) {
+  addPomodoroRecord(type, durationMinutes, label = '') {
     const record = {
       id: 'pomo_' + Date.now(),
       timestamp: new Date().toISOString(),
       type: type || 'Focus',
-      durationMinutes: durationMinutes || 25
+      durationMinutes: durationMinutes || 25,
+      label: typeof label === 'string' ? label.trim() : ''
     };
     this.pomodoroHistory.unshift(record);
     // Keep max 500 records locally
@@ -302,13 +310,24 @@ class StateManager {
     this.emit('timerPresets', this.timerPresets);
   }
 
-  resetSettings() {
-    this.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-    this.worldClocks = [...DEFAULT_WORLD_CLOCKS];
-    this.alarms = [...DEFAULT_ALARMS];
-    this.timerPresets = [...DEFAULT_TIMER_PRESETS];
-    this.saveToStorage();
+  emitAllStateEvents() {
+    Object.keys(this.settings).forEach(key => {
+      this.emit(key, this.settings[key]);
+    });
+    this.emit('worldClocks', this.worldClocks);
+    this.emit('alarms', this.alarms);
+    this.emit('timerPresets', this.timerPresets);
+    this.emit('pomodoroHistory', this.pomodoroHistory);
     this.emit('change', { path: 'all', settings: this.settings });
+  }
+
+  resetSettings() {
+    this.settings = this.clone(DEFAULT_SETTINGS);
+    this.worldClocks = this.clone(DEFAULT_WORLD_CLOCKS);
+    this.alarms = this.clone(DEFAULT_ALARMS);
+    this.timerPresets = this.clone(DEFAULT_TIMER_PRESETS);
+    this.saveToStorage();
+    this.emitAllStateEvents();
   }
 
   on(event, callback) {
@@ -405,7 +424,7 @@ class StateManager {
         this.pomodoroHistory = parsed.pomodoroHistory;
       }
       this.saveToStorage();
-      this.emit('change', { path: 'all', settings: this.settings });
+      this.emitAllStateEvents();
       return { success: true };
     } catch (err) {
       return { success: false, error: err.message || 'Malformed JSON' };

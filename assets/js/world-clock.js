@@ -26,19 +26,86 @@ export const POPULAR_TIMEZONES = [
   { city: 'Honolulu', country: 'United States', timezone: 'Pacific/Honolulu' }
 ];
 
+export function getAllSearchableTimezones() {
+  const popularSet = new Set(POPULAR_TIMEZONES.map(t => t.timezone));
+  const results = [...POPULAR_TIMEZONES];
+  if (typeof Intl.supportedValuesOf === 'function') {
+    try {
+      const allZones = Intl.supportedValuesOf('timeZone');
+      allZones.forEach(tz => {
+        if (!popularSet.has(tz)) {
+          const parts = tz.split('/');
+          const city = parts[parts.length - 1].replace(/_/g, ' ');
+          const region = parts.length > 1 ? parts[0].replace(/_/g, ' ') : 'UTC';
+          results.push({ city, country: region, timezone: tz });
+        }
+      });
+    } catch (e) {
+      // Fallback to POPULAR_TIMEZONES only
+    }
+  }
+  return results;
+}
+
 export class WorldClockManager {
   constructor() {
     this.container = document.getElementById('world-clock-grid');
     this.emptyState = document.getElementById('world-clock-empty');
+    this.scrubberInput = document.getElementById('wc-time-scrubber');
+    this.scrubberReadout = document.getElementById('wc-scrubber-readout');
+    this.scrubberResetBtn = document.getElementById('wc-scrubber-reset');
+    this.timeOffsetMinutes = 0;
     this.updateInterval = null;
     this.init();
   }
 
   init() {
     this.render();
+    this.bindScrubber();
     this.startLoop();
     state.on('worldClocks', () => this.render());
     state.on('is12Hour', () => this.render());
+  }
+
+  bindScrubber() {
+    if (this.scrubberInput) {
+      this.scrubberInput.addEventListener('input', (e) => {
+        this.timeOffsetMinutes = parseInt(e.target.value, 10) || 0;
+        this.updateScrubberReadout();
+        this.updateLiveTimes();
+      });
+    }
+    if (this.scrubberResetBtn) {
+      this.scrubberResetBtn.addEventListener('click', () => {
+        this.timeOffsetMinutes = 0;
+        if (this.scrubberInput) this.scrubberInput.value = '0';
+        this.updateScrubberReadout();
+        this.updateLiveTimes();
+      });
+    }
+    this.updateScrubberReadout();
+  }
+
+  updateScrubberReadout() {
+    if (!this.scrubberReadout) return;
+    if (this.timeOffsetMinutes === 0) {
+      this.scrubberReadout.textContent = 'Live (Now)';
+      if (this.scrubberResetBtn) this.scrubberResetBtn.disabled = true;
+      return;
+    }
+    if (this.scrubberResetBtn) this.scrubberResetBtn.disabled = false;
+    const refTime = new Date(Date.now() + this.timeOffsetMinutes * 60 * 1000);
+    const sign = this.timeOffsetMinutes > 0 ? '+' : '-';
+    const absMins = Math.abs(this.timeOffsetMinutes);
+    const hrs = Math.floor(absMins / 60);
+    const mins = absMins % 60;
+    const offsetStr = mins > 0 ? `${sign}${hrs}h ${mins}m` : `${sign}${hrs}h`;
+    const localTimeStr = refTime.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: Boolean(state.get('is12Hour'))
+    });
+    this.scrubberReadout.textContent = `${offsetStr} (${localTimeStr})`;
   }
 
   startLoop() {
@@ -48,6 +115,10 @@ export class WorldClockManager {
   }
 
   addCity(cityObj) {
+    const exists = state.worldClocks.some(c => c.timezone === cityObj.timezone && c.city === cityObj.city);
+    if (exists) {
+      return false;
+    }
     const clocks = [...state.worldClocks];
     const newClock = {
       id: 'wc_' + Date.now(),
@@ -61,6 +132,7 @@ export class WorldClockManager {
     state.worldClocks = clocks;
     state.saveToStorage();
     state.emit('worldClocks', clocks);
+    return true;
   }
 
   removeCity(id) {
@@ -201,7 +273,8 @@ export class WorldClockManager {
     if (!this.container) return;
     const cards = this.container.querySelectorAll('.world-card');
     const is12Hour = state.get('is12Hour');
-    const now = new Date();
+    const now = new Date(Date.now() + this.timeOffsetMinutes * 60 * 1000);
+    const localComparable = new Date(now.toLocaleString('en-US'));
 
     cards.forEach(card => {
       const tz = card.dataset.timezone;
@@ -228,11 +301,17 @@ export class WorldClockManager {
         const m = parseInt(map.minute, 10);
 
         const isDay = h >= 6 && h < 18;
+        const isWorkHours = h >= 9 && h < 18;
         const sunMoonEl = card.querySelector('.world-card__sun-moon');
         const dayNightTextEl = card.querySelector('.world-card__daynight-text');
         if (sunMoonEl) sunMoonEl.textContent = isDay ? '☀️' : '🌙';
-        if (dayNightTextEl) dayNightTextEl.textContent = isDay ? 'Day' : 'Night';
+        if (dayNightTextEl) {
+          dayNightTextEl.textContent = this.timeOffsetMinutes !== 0
+            ? (isWorkHours ? 'Work' : (isDay ? 'Day' : 'Night'))
+            : (isDay ? 'Day' : 'Night');
+        }
         card.classList.toggle('world-card--night', !isDay);
+        card.classList.toggle('world-card--work', this.timeOffsetMinutes !== 0 && isWorkHours);
 
         const hourDeg = (h % 12) * 30 + m * 0.5;
         const minDeg = m * 6;
@@ -257,9 +336,8 @@ export class WorldClockManager {
         if (dateStrEl) dateStrEl.textContent = `${map.month} ${map.day}`;
 
         // Accurate minute-precision offset calculation
-        const localNow = new Date();
         const targetDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-        const diffMinutesTotal = Math.round((targetDate.getTime() - localNow.getTime()) / (1000 * 60));
+        const diffMinutesTotal = Math.round((targetDate.getTime() - localComparable.getTime()) / (1000 * 60));
         const diffHours = Math.floor(Math.abs(diffMinutesTotal) / 60);
         const diffMinsRemainder = Math.abs(diffMinutesTotal) % 60;
         const sign = diffMinutesTotal >= 0 ? '+' : '-';

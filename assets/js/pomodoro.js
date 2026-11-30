@@ -16,6 +16,8 @@ export class PomodoroManager {
     this.skipBtn = document.getElementById('pomodoro-skip-btn');
     this.resetBtn = document.getElementById('pomodoro-reset-btn');
     this.presetButtons = document.querySelectorAll('.pomodoro-preset-btn');
+    this.taskInput = document.getElementById('pomodoro-task-input');
+    this.historyList = document.getElementById('pomodoro-history-list');
     
     // Stats elements
     this.statTotalSessions = document.getElementById('pomo-stat-total-sessions');
@@ -73,6 +75,10 @@ export class PomodoroManager {
 
     this.presetButtons.forEach(btn => {
       btn.addEventListener('click', () => {
+        if (this.isRunning) {
+          this.pause();
+          if (this.startBtn) this.startBtn.textContent = 'Start';
+        }
         const work = parseInt(btn.dataset.work, 10);
         const sBreak = parseInt(btn.dataset.short, 10);
         const lBreak = parseInt(btn.dataset.long, 10);
@@ -183,7 +189,8 @@ export class PomodoroManager {
     if (this.currentPhase === this.phases.FOCUS) {
       this.completedSessions++;
       const durationMins = config.workTime || 25;
-      state.addPomodoroRecord('Focus', durationMins);
+      const taskLabel = this.taskInput ? this.taskInput.value.trim() : '';
+      state.addPomodoroRecord('Focus', durationMins, taskLabel);
 
       if (this.completedSessions % longInterval === 0) {
         this.currentPhase = this.phases.LONG_BREAK;
@@ -241,6 +248,33 @@ export class PomodoroManager {
     if (this.statTotalSessions) this.statTotalSessions.textContent = stats.totalSessions;
     if (this.statTotalMinutes) this.statTotalMinutes.textContent = `${stats.totalMinutes}m`;
     if (this.statTodaySessions) this.statTodaySessions.textContent = stats.todaySessions;
+    this.renderHistory();
+  }
+
+  renderHistory() {
+    if (!this.historyList) return;
+    const records = (state.pomodoroHistory || []).slice(0, 8);
+    if (records.length === 0) {
+      this.historyList.innerHTML = '<div class="pomo-history-empty">No completed focus sessions yet.</div>';
+      return;
+    }
+    this.historyList.innerHTML = '';
+    records.forEach(rec => {
+      const row = document.createElement('div');
+      row.className = 'pomo-history-item';
+      const timeStr = new Date(rec.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const labelEl = document.createElement('span');
+      labelEl.className = 'pomo-history-label';
+      labelEl.textContent = rec.label || rec.type || 'Focus';
+
+      const metaEl = document.createElement('span');
+      metaEl.className = 'pomo-history-meta';
+      metaEl.textContent = `${rec.durationMinutes}m · ${timeStr}`;
+
+      row.appendChild(labelEl);
+      row.appendChild(metaEl);
+      this.historyList.appendChild(row);
+    });
   }
 
   updateDisplay(ms) {

@@ -56,8 +56,10 @@ export class RetroClockEngine {
     state.on('timezone', () => this.updateClockTime());
     state.on('is12Hour', () => this.updateClockTime());
     state.on('showSeconds', () => this.updateClockTime());
+    state.on('leadingZero', () => this.updateClockTime());
     state.on('dateFormat', () => this.updateClockTime());
     state.on('weekdayFormat', () => this.updateClockTime());
+    state.on('accessibility', () => this.updateClockTime());
 
     // Page Visibility API Optimization
     document.addEventListener('visibilitychange', () => {
@@ -172,7 +174,7 @@ export class RetroClockEngine {
 
   updateClockTime() {
     const t = this.getTimeInTimezone();
-    const smooth = state.get('smoothSeconds');
+    const smooth = state.get('smoothSeconds') && !state.get('accessibility.reducedMotion');
     const is12Hour = state.get('is12Hour');
     const showSeconds = state.get('showSeconds');
     const leadingZero = state.get('leadingZero');

@@ -113,10 +113,11 @@ class SoundSystem {
    * Dual-tone retro electronic alarm beep
    */
   playAlarmBeep() {
+    const sounds = state.get('sounds') || {};
+    if (!sounds.master || !sounds.alarm) return;
     this.ensureContext();
     if (!this.ctx) return;
 
-    const sounds = state.get('sounds') || {};
     const masterVol = this.getMasterVolume();
     const alarmVol = (sounds.alarmVolume !== undefined ? sounds.alarmVolume : 0.8) * masterVol;
     if (alarmVol <= 0.001) return;
